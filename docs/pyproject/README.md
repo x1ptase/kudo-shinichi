@@ -1,23 +1,18 @@
 <!-- This README should be a mini version at all times for use on pypi -->
 
 <p align=center>
-  <br>
-  
-  <br>
   <strong><span>Hunt down social media accounts by username across 400+ social networks</span></strong>
-  <br><br>
-  <br>
 </p>
 
 ## Usage
 
 ```console
 $ shinichi --help
-usage: shinichi [-h] [--version] [--verbose] [--folderoutput FOLDEROUTPUT]
-                [--output OUTPUT] [--csv] [--xlsx] [--site SITE_NAME]
-                [--proxy PROXY_URL] [--dump-response] [--json JSON_FILE]
-                [--timeout TIMEOUT] [--print-all] [--print-found] [--no-color]
-                [--browse] [--local] [--nsfw] [--txt] [--ignore-exclusions]
+usage: shinichi [-h] [--version] [--verbose] [--folderoutput FOLDEROUTPUT] [--output OUTPUT]
+                [--csv] [--xlsx] [--site SITE_NAME] [--proxy PROXY_URL] [--dump-response]
+                [--json JSON_FILE] [--timeout TIMEOUT] [--print-all] [--print-found]
+                [--no-color] [--browse] [--no-verify] [--remote] [--local] [--nsfw] [--txt]
+                [--ignore-exclusions]
                 USERNAMES [USERNAMES ...]
 ```
 
