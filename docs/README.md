@@ -51,7 +51,7 @@ make help      # all targets
 
 - Each site is probed with the username and judged by HTTP status, an error message in the page, or a redirect.
 - **False-positive check:** every hit is probed again with two random usernames. A site that also reports those as found is dropped as unreliable (`--no-verify` skips this; `--print-all` shows what was dropped).
-- **Privacy:** the bundled `shinichi_project/resources/data.json` is used by default, so the only requests sent are the probes to the sites being scanned. `--remote` downloads the upstream site list instead.
+- **Privacy:** the bundled `shinichi_project/resources/data.json` is used by default, so the only requests sent are the probes to the sites being scanned. `--json <file or URL>` loads a different site list.
 - Results are hints, not proof: a matching username does not mean the same person, and sites change their pages over time.
 
 ## Options
@@ -61,8 +61,7 @@ $ shinichi --help
 usage: shinichi [-h] [--version] [--verbose] [--folderoutput FOLDEROUTPUT] [--output OUTPUT]
                 [--csv] [--xlsx] [--site SITE_NAME] [--proxy PROXY_URL] [--dump-response]
                 [--json JSON_FILE] [--timeout TIMEOUT] [--print-all] [--print-found]
-                [--no-color] [--browse] [--no-verify] [--remote] [--local] [--nsfw] [--txt]
-                [--ignore-exclusions]
+                [--no-color] [--browse] [--no-verify] [--local] [--nsfw] [--txt]
                 USERNAMES [USERNAMES ...]
 
 Shinichi: Find Usernames Across Social Networks (Version 0.16.2)
@@ -99,14 +98,9 @@ options:
   --browse, -b          Browse to all results on default browser.
   --no-verify           Skip the false-positive check (by default every hit is re-probed with a
                         random username and dropped if the site also reports that one as found).
-  --remote              Download the site list and exclusions from the upstream online manifest
-                        instead of using the bundled data.json (sends requests to third-party
-                        servers; off by default).
   --local, -l           Deprecated: the bundled data.json is now the default.
   --nsfw                Include checking of NSFW sites from default list.
   --txt                 Enable creation of a txt file
-  --ignore-exclusions   With --remote: ignore upstream exclusions (may return more false
-                        positives)
 ```
 
 Only scan accounts that are yours or that the owner has agreed to.

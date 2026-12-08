@@ -11,8 +11,7 @@ $ shinichi --help
 usage: shinichi [-h] [--version] [--verbose] [--folderoutput FOLDEROUTPUT] [--output OUTPUT]
                 [--csv] [--xlsx] [--site SITE_NAME] [--proxy PROXY_URL] [--dump-response]
                 [--json JSON_FILE] [--timeout TIMEOUT] [--print-all] [--print-found]
-                [--no-color] [--browse] [--no-verify] [--remote] [--local] [--nsfw] [--txt]
-                [--ignore-exclusions]
+                [--no-color] [--browse] [--no-verify] [--local] [--nsfw] [--txt]
                 USERNAMES [USERNAMES ...]
 ```
 

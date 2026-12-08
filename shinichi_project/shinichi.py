@@ -744,15 +744,6 @@ def main():
     )
 
     parser.add_argument(
-        "--remote",
-        action="store_true",
-        default=False,
-        help="Download the site list and exclusions from the upstream online "
-             "manifest instead of using the bundled data.json (sends requests "
-             "to third-party servers; off by default).",
-    )
-
-    parser.add_argument(
         "--local",
         "-l",
         action="store_true",
@@ -773,14 +764,6 @@ def main():
         dest="output_txt",
         default=False,
         help="Enable creation of a txt file",
-    )
-
-    parser.add_argument(
-        "--ignore-exclusions",
-        action="store_true",
-        dest="ignore_exclusions",
-        default=False,
-        help="With --remote: ignore upstream exclusions (may return more false positives)",
     )
 
     args = parser.parse_args()
@@ -810,22 +793,9 @@ def main():
         sys.exit(1)
 
     # Create object with all information about sites we are aware of.
-    # By default only the bundled data.json is used, so nothing but the
-    # per-site username probes ever leaves this machine.
-    local_manifest = os.path.join(os.path.dirname(__file__), "resources/data.json")
+    # The bundled data.json is used unless --json points somewhere else.
     try:
-        if args.remote:
-            # Explicit opt-in: download the online manifest and exclusions list.
-            sites = SitesInformation(
-                data_file_path=None,
-                honor_exclusions=not args.ignore_exclusions,
-                do_not_exclude=args.site_list,
-            )
-        else:
-            sites = SitesInformation(
-                args.json_file or local_manifest,
-                honor_exclusions=False,
-            )
+        sites = SitesInformation(args.json_file)
     except Exception as error:
         print(f"ERROR:  {error}")
         sys.exit(1)

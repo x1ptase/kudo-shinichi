@@ -6,13 +6,13 @@ This is the raw data that will be used to search for usernames.
 from __future__ import annotations
 
 import json
+import os
 import requests
 import secrets
 from typing import Optional
 
 
-MANIFEST_URL = "https://data.sherlockproject.xyz"
-EXCLUSIONS_URL = "https://raw.githubusercontent.com/sherlock-project/sherlock/refs/heads/exclusions/false_positive_exclusions.txt"
+DEFAULT_DATA_FILE = os.path.join(os.path.dirname(__file__), "resources", "data.json")
 
 class SiteInformation:
     def __init__(self, name, url_home, url_username_format, username_claimed,
@@ -81,8 +81,6 @@ class SitesInformation:
     def __init__(
             self,
             data_file_path: Optional[str] = None,
-            honor_exclusions: bool = True,
-            do_not_exclude: Optional[list[str]] = None,
         ):
         """Create Sites Information Object.
 
@@ -111,19 +109,14 @@ class SitesInformation:
                                   the file.
 
                                   If this option is not specified, then a
-                                  default site list will be used.
+                                  bundled data.json is used.
 
         Return Value:
         Nothing.
         """
 
-        do_not_exclude = do_not_exclude or []
-
         if not data_file_path:
-            # The default data file is the live data.json which is in the GitHub repo. The reason why we are using
-            # this instead of the local one is so that the user has the most up-to-date data. This prevents
-            # users from creating issue about false positives which has already been fixed or having outdated data
-            data_file_path = MANIFEST_URL
+            data_file_path = DEFAULT_DATA_FILE
 
         if data_file_path.lower().startswith("http"):
             # Reference is to a URL.
@@ -162,28 +155,6 @@ class SitesInformation:
                                         )
 
         site_data.pop('$schema', None)
-
-        if honor_exclusions:
-            try:
-                response = requests.get(url=EXCLUSIONS_URL, timeout=10)
-                if response.status_code == 200:
-                    exclusions = response.text.splitlines()
-                    exclusions = [exclusion.strip() for exclusion in exclusions]
-
-                    for site in do_not_exclude:
-                        if site in exclusions:
-                            exclusions.remove(site)
-
-                    for exclusion in exclusions:
-                        try:
-                            site_data.pop(exclusion, None)
-                        except KeyError:
-                            pass
-
-            except Exception:
-                # If there was any problem loading the exclusions, just continue without them
-                print("Warning: Could not load exclusions, continuing without them.")
-                honor_exclusions = False
 
         self.sites = {}
 
