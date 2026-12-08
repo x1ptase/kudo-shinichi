@@ -2422,11 +2422,9 @@
   "TikTok": {
     "url": "https://www.tiktok.com/@{}",
     "urlMain": "https://www.tiktok.com",
-    "errorType": "message",
-    "errorMsg": [
-      "\"statusCode\":10221",
-      "Govt. of India decided to block 59 apps"
-    ],
+    "urlProbe": "https://www.tiktok.com/oembed?url=https://www.tiktok.com/@{}",
+    "request_method": "GET",
+    "errorType": "status_code",
     "username_claimed": "charlidamelio"
   },
   "Tiendanube": {
