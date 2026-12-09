@@ -739,7 +739,7 @@ def main():
         dest="no_verify",
         default=False,
         help="Skip the false-positive check (by default every hit is re-probed "
-             "with a random username and dropped if the site also reports that "
+             "with two random usernames and dropped if the site reports either "
              "one as found).",
     )
 

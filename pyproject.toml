@@ -9,7 +9,7 @@ source = "init"
 [tool.poetry]
 name = "shinichi-project"
 version = "0.16.2"
-description = "Hunt down social media accounts by username across social networks"
+description = "Check whether a username is taken across hundreds of websites"
 license = "MIT"
 authors = [
     "Siddharth Dushantha <siddharth.dushantha@gmail.com>"
