@@ -19,7 +19,7 @@ maintainers = [
     "Matheus Felipe <matheusfelipeog@protonmail.com>",
     "Sondre Karlsen Dyrnes <sondre@villdyr.no>"
 ]
-readme = "docs/pyproject/README.md"
+readme = "docs/pypi.md"
 packages = [ { include = "shinichi_project"} ]
 keywords = [ "osint", "reconnaissance", "information gathering" ]
 classifiers = [

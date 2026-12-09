@@ -6,7 +6,7 @@ FROM python:3.12-slim-bullseye
 
 WORKDIR /src
 COPY pyproject.toml ./
-COPY docs/pyproject/README.md docs/pyproject/README.md
+COPY docs/pypi.md docs/pypi.md
 COPY shinichi_project ./shinichi_project
 
 RUN pip3 install --no-cache-dir --upgrade pip \

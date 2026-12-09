@@ -229,6 +229,5 @@ __marimo__/
 
 # Shinichi scan output (<username>.txt / .csv / .xlsx)
 *.txt
-!requirements.txt
 *.csv
 *.xlsx

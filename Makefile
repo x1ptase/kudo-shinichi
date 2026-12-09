@@ -11,10 +11,9 @@ help: ## Show this help
 	@echo ""
 	@echo "  Example: make run NAME=user123 ARGS=\"--site GitHub --print-all\""
 
-$(STAMP): requirements.txt pyproject.toml
+$(STAMP): pyproject.toml
 	python3 -m venv $(VENV)
 	$(PIP) install -q --upgrade pip
-	$(PIP) install -q -r requirements.txt
 	$(PIP) install -q -e . pytest jsonschema rstr ruff
 	@touch $(STAMP)
 
