@@ -1,0 +1,110 @@
+<p align="center">
+  <img src="docs/images/banner.svg" alt="Shinichi" width="100%"/>
+</p>
+
+Shinichi takes a username, asks 481 websites whether an account with that name exists, and then
+cross-examines every "yes" before showing it to you.
+
+<p align="center">
+  <img src="docs/images/demo.svg" alt="Shinichi demo" width="85%"/>
+</p>
+
+## How a hit is decided
+
+Some sites answer "found" for any name at all. Shinichi therefore does not trust a first answer.
+
+1. **Filter.** If a username breaks a site's naming rules, that site is not contacted.
+2. **Probe.** The remaining sites are queried in parallel (up to 20 at a time). Depending on the site,
+   the verdict comes from the HTTP status, a "no such user" message in the page, or a redirect.
+   Known bot-protection pages are recognised and never counted as a hit.
+3. **Cross-examine.** Each site that said "found" is asked again about two random usernames.
+4. **Report.** The hit survives only if neither random name also comes back as found, blocked or
+   undetermined. A random name that the site's naming rules reject cannot be compared, so it does
+   not count against the hit.
+
+Because of step 3, results are printed after the checks finish rather than one by one.
+`--print-all` shows what was dropped and why. `--no-verify` turns steps 3 and 4 off: results come
+sooner, with more false positives.
+
+A surviving hit means the name is taken on that site. It does not show who owns the account.
+
+## Install and run
+
+Requires Python 3.9 or newer.
+
+With `make`, which sets up `.venv` on first use:
+
+```bash
+make run NAME=user123
+make run NAME=user123 ARGS="--site GitHub --print-all"
+```
+
+By hand:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
+shinichi user123
+```
+
+With Docker:
+
+```bash
+docker build -t shinichi .
+docker run --rm shinichi user123
+```
+
+`python3 -m shinichi_project` works the same as the `shinichi` command.
+
+## Common tasks
+
+| I want to | Command |
+|---|---|
+| Check several names | `shinichi user1 user2 user3` |
+| Try `john_doe`, `john-doe` and `john.doe` | `shinichi 'john{?}doe'` |
+| Check only some sites | `shinichi user123 --site GitHub --site Reddit` |
+| Include adult sites (19, skipped by default) | `shinichi user123 --nsfw` |
+| See misses, errors and dropped hits | `shinichi user123 --print-all` |
+| Give up on slow sites sooner (default 60 s) | `shinichi user123 --timeout 15` |
+| Go through a proxy or Tor | `shinichi user123 --proxy socks5://127.0.0.1:9050` |
+| Use another site list | `shinichi user123 --json my-sites.json` |
+
+Naming a site with `--site` checks it even if it is an adult site. `--json` accepts a file or a URL.
+
+## Saving results
+
+Nothing is written to disk unless you ask.
+
+| Option | Writes | Contents |
+|---|---|---|
+| `--txt` | `<username>.txt` | Found profile links and a total |
+| `--csv` | `<username>.csv` | One row per found site, with HTTP status and response time |
+| `--xlsx` | `<username>.xlsx` | The same columns as CSV, in a spreadsheet |
+
+- With `--print-all`, CSV and XLSX list every site checked, not only the hits.
+- `--folderoutput DIR` puts TXT and CSV files in `DIR`. XLSX files still go to the current directory.
+- `--output FILE` renames the TXT file. It needs `--txt` and a single username.
+
+Run `shinichi --help` for every option.
+
+## What leaves your machine
+
+The site list ships with the package, so a normal run contacts only the sites being checked. Those
+sites see the username and your IP address (or your proxy's). Loading a list with `--json <URL>`
+also contacts that URL.
+
+## Development
+
+```bash
+make test    # tests that need no network
+make lint    # ruff
+make help    # all targets
+```
+
+Pull requests run the offline tests on Python 3.10 to 3.13. Site definitions live in
+`shinichi_project/resources/data.json`, described by `data.schema.json` next to it. Sites that could
+not be checked reliably are recorded in [removed-sites.md](docs/removed-sites.md).
+
+## Responsible use
+
+Only look up your own accounts, or those of people who have agreed to it.
