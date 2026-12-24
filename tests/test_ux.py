@@ -1,7 +1,8 @@
 import pytest
+from shinichi_interactives import Interactives, InteractivesSubprocessError
+
 from shinichi_project import shinichi
-from shinichi_interactives import Interactives
-from shinichi_interactives import InteractivesSubprocessError
+
 
 def test_remove_nsfw(sites_obj):
     nsfw_target: str = 'Xvideos'

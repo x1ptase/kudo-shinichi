@@ -1,50 +1,22 @@
-#! /usr/bin/env python3
-
 """
 Shinichi: Find Usernames Across Social Networks Module
 
 This module contains the main logic to search for usernames at social
-networks.
+networks. The command line interface lives in ``shinichi_project.cli``.
 """
 
 from __future__ import annotations
 
-import sys
-
-try:
-    from shinichi_project.__init__ import import_error_test_var # noqa: F401
-except ImportError:
-    print("Did you run Shinichi with `python3 shinichi_project/shinichi.py ...`?")
-    print("This is an outdated method. Please install the package and run `shinichi` or `python3 -m shinichi_project` instead.")
-    sys.exit(1)
-
-import csv
 import random
-import signal
-import string
-import pandas as pd
-import os
 import re
-from argparse import ArgumentParser, RawDescriptionHelpFormatter
+import string
 from time import monotonic
-from typing import Optional
 
 import requests
 from requests_futures.sessions import FuturesSession
 
-from shinichi_project.__init__ import (
-    __longname__,
-    __shortname__,
-    __version__,
-)
-
-from shinichi_project.result import QueryStatus
-from shinichi_project.result import QueryResult
 from shinichi_project.notify import QueryNotify
-from shinichi_project.notify import QueryNotifyPrint
-from shinichi_project.sites import SitesInformation
-from colorama import init
-from argparse import ArgumentTypeError
+from shinichi_project.result import QueryResult, QueryStatus
 
 
 class ShinichiFuturesSession(FuturesSession):
@@ -106,9 +78,7 @@ class ShinichiFuturesSession(FuturesSession):
             # No response hook was already defined, so install it ourselves.
             hooks["response"] = [response_time]
 
-        return super(ShinichiFuturesSession, self).request(
-            method, url, hooks=hooks, *args, **kwargs
-        )
+        return super().request(method, url, *args, hooks=hooks, **kwargs)
 
 
 def get_response(request_future, error_type, social_network):
@@ -165,10 +135,7 @@ checksymbols = ["_", "-", "."]
 
 def multiple_usernames(username):
     """replace the parameter with with symbols and return a list of usernames"""
-    allUsernames = []
-    for i in checksymbols:
-        allUsernames.append(username.replace("{?}", i))
-    return allUsernames
+    return [username.replace("{?}", symbol) for symbol in checksymbols]
 
 
 def _scan(
@@ -176,7 +143,7 @@ def _scan(
     site_data: dict[str, dict[str, str]],
     query_notify: QueryNotify,
     dump_response: bool = False,
-    proxy: Optional[str] = None,
+    proxy: str | None = None,
     timeout: int = 60,
 ) -> dict[str, dict[str, str | QueryResult]]:
     """Run Shinichi Analysis.
@@ -356,7 +323,7 @@ def _scan(
 
         # Retrieve future and ensure it has finished
         future = net_info["request_future"]
-        r, error_text, exception_text = get_response(
+        r, error_text, _exception_text = get_response(
             request_future=future, error_type=error_type, social_network=social_network
         )
 
@@ -367,13 +334,12 @@ def _scan(
             response_time = None
 
         # Attempt to get request information
+        # r is None when the request failed.
+        http_status = r.status_code if r is not None else "?"
         try:
-            http_status = r.status_code
-        except Exception:
-            http_status = "?"
-        try:
-            response_text = r.text.encode(r.encoding or "UTF-8")
-        except Exception:
+            response_text = r.text.encode(r.encoding or "UTF-8") if r is not None else ""
+        except (LookupError, UnicodeError):
+            # Unknown or wrong encoding reported by the site.
             response_text = ""
 
         query_status = QueryStatus.UNKNOWN
@@ -436,9 +402,10 @@ def _scan(
                     if isinstance(error_codes, int):
                         error_codes = [error_codes]
 
-                    if error_codes is not None and r.status_code in error_codes:
-                        query_status = QueryStatus.AVAILABLE
-                    elif r.status_code >= 300 or r.status_code < 200:
+                    if (
+                        (error_codes is not None and r.status_code in error_codes)
+                        or not 200 <= r.status_code < 300
+                    ):
                         query_status = QueryStatus.AVAILABLE
 
                 if "response_url" in error_type and query_status is not QueryStatus.AVAILABLE:
@@ -458,24 +425,16 @@ def _scan(
             print(f"USERNAME      : {username}")
             print(f"TARGET URL    : {url}")
             print(f"TEST METHOD   : {error_type}")
-            try:
+            if "errorCode" in net_info:
                 print(f"STATUS CODES  : {net_info['errorCode']}")
-            except KeyError:
-                pass
             print("Results...")
-            try:
+            if r is not None:
                 print(f"RESPONSE CODE : {r.status_code}")
-            except Exception:
-                pass
-            try:
+            if "errorMsg" in net_info:
                 print(f"ERROR TEXT    : {net_info['errorMsg']}")
-            except KeyError:
-                pass
             print(">>>>> BEGIN RESPONSE TEXT")
-            try:
+            if r is not None:
                 print(r.text)
-            except Exception:
-                pass
             print("<<<<< END RESPONSE TEXT")
             print("VERDICT       : " + str(query_status))
             print("+++++++++++++++++++++")
@@ -514,7 +473,7 @@ def shinichi(
     site_data: dict[str, dict[str, str]],
     query_notify: QueryNotify,
     dump_response: bool = False,
-    proxy: Optional[str] = None,
+    proxy: str | None = None,
     timeout: int = 60,
     verify: bool = False,
 ) -> dict[str, dict[str, str | QueryResult]]:
@@ -572,394 +531,3 @@ def shinichi(
     for res in results.values():
         query_notify.update(res["status"])
     return results
-
-
-
-def timeout_check(value):
-    """Check Timeout Argument.
-
-    Checks timeout for validity.
-
-    Keyword Arguments:
-    value                  -- Time in seconds to wait before timing out request.
-
-    Return Value:
-    Floating point number representing the time (in seconds) that should be
-    used for the timeout.
-
-    NOTE:  Will raise an exception if the timeout in invalid.
-    """
-
-    float_value = float(value)
-
-    if float_value <= 0:
-        raise ArgumentTypeError(
-            f"Invalid timeout value: {value}. Timeout must be a positive number."
-        )
-
-    return float_value
-
-
-def handler(signal_received, frame):
-    """Exit gracefully without throwing errors
-
-    Source: https://www.devdungeon.com/content/python-catch-sigint-ctrl-c
-    """
-    sys.exit(0)
-
-
-def main():
-    parser = ArgumentParser(
-        formatter_class=RawDescriptionHelpFormatter,
-        description=f"{__longname__} (Version {__version__})",
-    )
-    parser.add_argument(
-        "--version",
-        action="version",
-        version=f"{__shortname__} v{__version__}",
-        help="Display version information and dependencies.",
-    )
-    parser.add_argument(
-        "--verbose",
-        "-v",
-        "-d",
-        "--debug",
-        action="store_true",
-        dest="verbose",
-        default=False,
-        help="Display extra debugging information and metrics.",
-    )
-    parser.add_argument(
-        "--folderoutput",
-        "-fo",
-        dest="folderoutput",
-        help="If using multiple usernames, the output of the results will be saved to this folder.",
-    )
-    parser.add_argument(
-        "--output",
-        "-o",
-        dest="output",
-        help="If using single username, the output of the result will be saved to this file.",
-    )
-    parser.add_argument(
-        "--csv",
-        action="store_true",
-        dest="csv",
-        default=False,
-        help="Create Comma-Separated Values (CSV) File.",
-    )
-    parser.add_argument(
-        "--xlsx",
-        action="store_true",
-        dest="xlsx",
-        default=False,
-        help="Create the standard file for the modern Microsoft Excel spreadsheet (xlsx).",
-    )
-    parser.add_argument(
-        "--site",
-        action="append",
-        metavar="SITE_NAME",
-        dest="site_list",
-        default=[],
-        help="Limit analysis to just the listed sites. Add multiple options to specify more than one site.",
-    )
-    parser.add_argument(
-        "--proxy",
-        "-p",
-        metavar="PROXY_URL",
-        action="store",
-        dest="proxy",
-        default=None,
-        help="Make requests over a proxy. e.g. socks5://127.0.0.1:1080",
-    )
-    parser.add_argument(
-        "--dump-response",
-        action="store_true",
-        dest="dump_response",
-        default=False,
-        help="Dump the HTTP response to stdout for targeted debugging.",
-    )
-    parser.add_argument(
-        "--json",
-        "-j",
-        metavar="JSON_FILE",
-        dest="json_file",
-        default=None,
-        help="Load the site list from this JSON file or URL instead of the bundled one.",
-    )
-    parser.add_argument(
-        "--timeout",
-        action="store",
-        metavar="TIMEOUT",
-        dest="timeout",
-        type=timeout_check,
-        default=60,
-        help="Time (in seconds) to wait for response to requests (Default: 60)",
-    )
-    parser.add_argument(
-        "--print-all",
-        action="store_true",
-        dest="print_all",
-        default=False,
-        help="Output sites where the username was not found.",
-    )
-    parser.add_argument(
-        "--print-found",
-        action="store_true",
-        dest="print_found",
-        default=True,
-        help="Output sites where the username was found (also if exported as file).",
-    )
-    parser.add_argument(
-        "--no-color",
-        action="store_true",
-        dest="no_color",
-        default=False,
-        help="Don't color terminal output",
-    )
-    parser.add_argument(
-        "username",
-        nargs="+",
-        metavar="USERNAMES",
-        action="store",
-        help="One or more usernames to check with social networks. Check similar usernames using {?} (replace to '_', '-', '.').",
-    )
-    parser.add_argument(
-        "--browse",
-        "-b",
-        action="store_true",
-        dest="browse",
-        default=False,
-        help="Browse to all results on default browser.",
-    )
-
-    parser.add_argument(
-        "--no-verify",
-        action="store_true",
-        dest="no_verify",
-        default=False,
-        help="Skip the false-positive check (by default every hit is re-probed "
-             "with two random usernames and dropped if the site reports either "
-             "one as found).",
-    )
-
-    parser.add_argument(
-        "--local",
-        "-l",
-        action="store_true",
-        default=False,
-        help="Deprecated: the bundled data.json is now the default.",
-    )
-
-    parser.add_argument(
-        "--nsfw",
-        action="store_true",
-        default=False,
-        help="Include checking of NSFW sites from default list.",
-    )
-
-    parser.add_argument(
-        "--txt",
-        action="store_true",
-        dest="output_txt",
-        default=False,
-        help="Enable creation of a txt file",
-    )
-
-    args = parser.parse_args()
-
-    # If the user presses CTRL-C, exit gracefully without throwing errors
-    signal.signal(signal.SIGINT, handler)
-
-    # Make prompts
-    if args.proxy is not None:
-        print("Using the proxy: " + args.proxy)
-
-    if args.no_color:
-        # Disable color output.
-        init(strip=True, convert=False)
-    else:
-        # Enable color output.
-        init(autoreset=True)
-
-    # Check if both output methods are entered as input.
-    if args.output is not None and args.folderoutput is not None:
-        print("You can only use one of the output methods.")
-        sys.exit(1)
-
-    # Check validity for single username output.
-    if args.output is not None and len(args.username) != 1:
-        print("You can only use --output with a single username")
-        sys.exit(1)
-
-    # Create object with all information about sites we are aware of.
-    # The bundled data.json is used unless --json points somewhere else.
-    try:
-        sites = SitesInformation(args.json_file)
-    except Exception as error:
-        print(f"ERROR:  {error}")
-        sys.exit(1)
-
-    if not args.nsfw:
-        sites.remove_nsfw_sites(do_not_remove=args.site_list)
-
-    # Create original dictionary from SitesInformation() object.
-    # Eventually, the rest of the code will be updated to use the new object
-    # directly, but this will glue the two pieces together.
-    site_data_all = {site.name: site.information for site in sites}
-    if args.site_list == []:
-        # Not desired to look at a sub-set of sites
-        site_data = site_data_all
-    else:
-        # User desires to selectively run queries on a sub-set of the site list.
-        # Make sure that the sites are supported & build up pruned site database.
-        site_data = {}
-        site_missing = []
-        for site in args.site_list:
-            counter = 0
-            for existing_site in site_data_all:
-                if site.lower() == existing_site.lower():
-                    site_data[existing_site] = site_data_all[existing_site]
-                    counter += 1
-            if counter == 0:
-                # Build up list of sites not supported for future error message.
-                site_missing.append(f"'{site}'")
-
-        if site_missing:
-            print(f"Error: Desired sites not found: {', '.join(site_missing)}.")
-
-        if not site_data:
-            sys.exit(1)
-
-    # Create notify object for query results.
-    query_notify = QueryNotifyPrint(
-        result=None, verbose=args.verbose, print_all=args.print_all, browse=args.browse
-    )
-
-    # Run report on all specified users.
-    all_usernames = []
-    for username in args.username:
-        if check_for_parameter(username):
-            for name in multiple_usernames(username):
-                all_usernames.append(name)
-        else:
-            all_usernames.append(username)
-    for username in all_usernames:
-        results = shinichi(
-            username,
-            site_data,
-            query_notify,
-            dump_response=args.dump_response,
-            proxy=args.proxy,
-            timeout=args.timeout,
-            verify=not args.no_verify,
-        )
-
-        if args.output:
-            result_file = args.output
-        elif args.folderoutput:
-            # The usernames results should be stored in a targeted folder.
-            # If the folder doesn't exist, create it first
-            os.makedirs(args.folderoutput, exist_ok=True)
-            result_file = os.path.join(args.folderoutput, f"{username}.txt")
-        else:
-            result_file = f"{username}.txt"
-
-        if args.output_txt:
-            with open(result_file, "w", encoding="utf-8") as file:
-                exists_counter = 0
-                for website_name in results:
-                    dictionary = results[website_name]
-                    if dictionary.get("status").status == QueryStatus.CLAIMED:
-                        exists_counter += 1
-                        file.write(dictionary["url_user"] + "\n")
-                file.write(f"Total Websites Username Detected On : {exists_counter}\n")
-
-        if args.csv:
-            result_file = f"{username}.csv"
-            if args.folderoutput:
-                # The usernames results should be stored in a targeted folder.
-                # If the folder doesn't exist, create it first
-                os.makedirs(args.folderoutput, exist_ok=True)
-                result_file = os.path.join(args.folderoutput, result_file)
-
-            with open(result_file, "w", newline="", encoding="utf-8") as csv_report:
-                writer = csv.writer(csv_report)
-                writer.writerow(
-                    [
-                        "username",
-                        "name",
-                        "url_main",
-                        "url_user",
-                        "exists",
-                        "http_status",
-                        "response_time_s",
-                    ]
-                )
-                for site in results:
-                    if (
-                        args.print_found
-                        and not args.print_all
-                        and results[site]["status"].status != QueryStatus.CLAIMED
-                    ):
-                        continue
-
-                    response_time_s = results[site]["status"].query_time
-                    if response_time_s is None:
-                        response_time_s = ""
-                    writer.writerow(
-                        [
-                            username,
-                            site,
-                            results[site]["url_main"],
-                            results[site]["url_user"],
-                            str(results[site]["status"].status),
-                            results[site]["http_status"],
-                            response_time_s,
-                        ]
-                    )
-        if args.xlsx:
-            usernames = []
-            names = []
-            url_main = []
-            url_user = []
-            exists = []
-            http_status = []
-            response_time_s = []
-
-            for site in results:
-                if (
-                    args.print_found
-                    and not args.print_all
-                    and results[site]["status"].status != QueryStatus.CLAIMED
-                ):
-                    continue
-
-                query_time = results[site]["status"].query_time
-                response_time_s.append("" if query_time is None else query_time)
-                usernames.append(username)
-                names.append(site)
-                url_main.append(results[site]["url_main"])
-                url_user.append(results[site]["url_user"])
-                exists.append(str(results[site]["status"].status))
-                http_status.append(results[site]["http_status"])
-
-            DataFrame = pd.DataFrame(
-                {
-                    "username": usernames,
-                    "name": names,
-                    "url_main": [f'=HYPERLINK(\"{u}\")' for u in url_main],
-                    "url_user": [f'=HYPERLINK(\"{u}\")' for u in url_user],
-                    "exists": exists,
-                    "http_status": http_status,
-                    "response_time_s": response_time_s,
-                }
-            )
-            DataFrame.to_excel(f"{username}.xlsx", sheet_name="sheet1", index=False)
-
-        print()
-    query_notify.finish()
-
-
-if __name__ == "__main__":
-    main()
