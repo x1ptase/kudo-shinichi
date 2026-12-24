@@ -1,29 +1,18 @@
 [build-system]
 requires = [ "poetry-core>=1.2.0" ]
 build-backend = "poetry.core.masonry.api"
-# poetry-core 1.8 not available in .fc39. Can upgrade to 1.8.0 at .fc39 EOL
-
-[tool.poetry-version-plugin]
-source = "init"
 
 [tool.poetry]
 name = "shinichi-project"
-version = "0.16.2"
+version = "0.1.0"
 description = "Check whether a username is taken across hundreds of websites"
 license = "MIT"
-authors = [
-    "Siddharth Dushantha <siddharth.dushantha@gmail.com>"
-]
-maintainers = [
-    "Paul Pfeister <code@pfeister.dev>",
-    "Matheus Felipe <matheusfelipeog@protonmail.com>",
-    "Sondre Karlsen Dyrnes <sondre@villdyr.no>"
-]
+authors = []
 readme = "docs/pypi.md"
 packages = [ { include = "shinichi_project"} ]
 keywords = [ "osint", "reconnaissance", "information gathering" ]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
     "Natural Language :: English",
@@ -36,28 +25,47 @@ classifiers = [
     "Topic :: Security"
 ]
 
-
 [tool.poetry.dependencies]
-python = "^3.9"
-certifi = ">=2019.6.16"
+python = ">=3.10"
 colorama = "^0.4.1"
 PySocks = "^1.7.0"
 requests = "^2.22.0"
 requests-futures = "^1.0.0"
-stem = "^1.8.0"
-pandas = "^2.2.1"
 openpyxl = "^3.0.10"
-tomli = "^2.2.1"
+tomli = { version = "^2.2.1", python = "<3.11" }
 
 [tool.poetry.group.dev.dependencies]
 jsonschema = "^4.0.0"
 rstr = "^3.2.2"
 pytest = "^8.4.2"
 pytest-xdist = "^3.8.0"
-
-
-[tool.poetry.group.ci.dependencies]
-defusedxml = "^0.7.1"
+ruff = ">=0.8"
 
 [tool.poetry.scripts]
-shinichi = 'shinichi_project.shinichi:main'
+shinichi = 'shinichi_project.cli:main'
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import order
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "SIM",      # simplify
+    "BLE",      # blind except
+    "S110",     # try-except-pass
+    "PERF",     # performance
+    "RUF",      # ruff-specific
+]
+ignore = [
+    "E501",     # long lines: site data and help strings
+    "SIM108",   # if/else blocks with comments read better than ternaries
+    "PERF203",  # try/except per site keeps one bad entry from stopping the load
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["shinichi_project"]

@@ -1,6 +1,9 @@
 import os
+
 import pytest
+
 from shinichi_project.sites import SitesInformation
+
 
 def fetch_local_manifest() -> dict[str, dict[str, str]]:
     sites_obj = SitesInformation(data_file_path=os.path.join(os.path.dirname(__file__), "../shinichi_project/resources/data.json"))

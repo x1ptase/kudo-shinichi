@@ -3,6 +3,11 @@ PY     := $(VENV)/bin/python
 PIP    := $(VENV)/bin/pip
 STAMP  := $(VENV)/.installed
 
+# First interpreter found that is Python 3.10 or newer. Override with PYTHON=...
+PYTHON ?= $(shell for p in python3.13 python3.12 python3.11 python3.10 python3; do \
+	command -v $$p >/dev/null 2>&1 && $$p -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null \
+	&& { echo $$p; break; }; done)
+
 .DEFAULT_GOAL := help
 .PHONY: help setup run test lint clean distclean
 
@@ -12,7 +17,10 @@ help: ## Show this help
 	@echo "  Example: make run NAME=user123 ARGS=\"--site GitHub --print-all\""
 
 $(STAMP): pyproject.toml
-	python3 -m venv $(VENV)
+	@test -n "$(PYTHON)" || (echo "Python 3.10 or newer is required. Install one or pass PYTHON=/path/to/python3"; exit 1)
+	@if [ -x $(PY) ] && ! $(PY) -c 'import sys; sys.exit(sys.version_info < (3, 10))'; then \
+		echo "$(VENV) uses Python older than 3.10. Run 'make distclean' and try again."; exit 1; fi
+	$(PYTHON) -m venv $(VENV)
 	$(PIP) install -q --upgrade pip
 	$(PIP) install -q -e . pytest jsonschema rstr ruff
 	@touch $(STAMP)

@@ -1,12 +1,33 @@
 name: Tests
 
 on:
+  push:
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install ruff
+        run: pip install ruff
+
+      - name: Run ruff
+        run: ruff check
+
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -29,3 +50,14 @@ jobs:
 
       - name: Run offline tests
         run: python -m pytest -v -m "not online"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t shinichi:ci .
+
+      - name: Smoke test
+        run: docker run --rm shinichi:ci --version

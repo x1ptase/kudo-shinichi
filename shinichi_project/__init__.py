@@ -5,9 +5,15 @@ networks.
 
 """
 
-from importlib.metadata import version as pkg_version, PackageNotFoundError
 import pathlib
-import tomli
+import sys
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as pkg_version
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 
 def get_version() -> str:
@@ -17,13 +23,10 @@ def get_version() -> str:
     except PackageNotFoundError:
         pyproject_path: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent / "pyproject.toml"
         with pyproject_path.open("rb") as f:
-            pyproject_data = tomli.load(f)
+            pyproject_data = tomllib.load(f)
         return pyproject_data["tool"]["poetry"]["version"]
 
-# This variable is only used to check for ImportErrors induced by users running as script rather than as module or package
-import_error_test_var = None
 
 __shortname__   = "Shinichi"
 __longname__    = "Shinichi: Find Usernames Across Social Networks"
 __version__     = get_version()
-

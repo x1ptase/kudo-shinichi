@@ -1,0 +1,324 @@
+"""Shinichi Command Line Module
+
+Parses arguments, runs the scan for each username and writes the requested
+output files.
+"""
+
+from __future__ import annotations
+
+import signal
+import sys
+from argparse import ArgumentParser, ArgumentTypeError, RawDescriptionHelpFormatter
+
+from colorama import init
+
+from shinichi_project import __longname__, __shortname__, __version__
+from shinichi_project.export import output_path, write_csv, write_txt, write_xlsx
+from shinichi_project.notify import QueryNotifyPrint
+from shinichi_project.shinichi import check_for_parameter, multiple_usernames, shinichi
+from shinichi_project.sites import SitesInformation
+
+
+def timeout_check(value):
+    """Check Timeout Argument.
+
+    Checks timeout for validity.
+
+    Keyword Arguments:
+    value                  -- Time in seconds to wait before timing out request.
+
+    Return Value:
+    Floating point number representing the time (in seconds) that should be
+    used for the timeout.
+
+    NOTE:  Will raise an exception if the timeout in invalid.
+    """
+
+    float_value = float(value)
+
+    if float_value <= 0:
+        raise ArgumentTypeError(
+            f"Invalid timeout value: {value}. Timeout must be a positive number."
+        )
+
+    return float_value
+
+
+def handler(signal_received, frame):
+    """Exit gracefully without throwing errors
+
+    Source: https://www.devdungeon.com/content/python-catch-sigint-ctrl-c
+    """
+    sys.exit(0)
+
+
+def main():
+    parser = ArgumentParser(
+        formatter_class=RawDescriptionHelpFormatter,
+        description=f"{__longname__} (Version {__version__})",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"{__shortname__} v{__version__}",
+        help="Display version information and dependencies.",
+    )
+    parser.add_argument(
+        "--verbose",
+        "-v",
+        "-d",
+        "--debug",
+        action="store_true",
+        dest="verbose",
+        default=False,
+        help="Display extra debugging information and metrics.",
+    )
+    parser.add_argument(
+        "--folderoutput",
+        "-fo",
+        dest="folderoutput",
+        help="Save TXT, CSV and XLSX files in this folder (created if missing).",
+    )
+    parser.add_argument(
+        "--output",
+        "-o",
+        dest="output",
+        help="If using single username, the output of the result will be saved to this file.",
+    )
+    parser.add_argument(
+        "--csv",
+        action="store_true",
+        dest="csv",
+        default=False,
+        help="Create Comma-Separated Values (CSV) File.",
+    )
+    parser.add_argument(
+        "--xlsx",
+        action="store_true",
+        dest="xlsx",
+        default=False,
+        help="Create the standard file for the modern Microsoft Excel spreadsheet (xlsx).",
+    )
+    parser.add_argument(
+        "--site",
+        action="append",
+        metavar="SITE_NAME",
+        dest="site_list",
+        default=[],
+        help="Limit analysis to just the listed sites. Add multiple options to specify more than one site.",
+    )
+    parser.add_argument(
+        "--proxy",
+        "-p",
+        metavar="PROXY_URL",
+        action="store",
+        dest="proxy",
+        default=None,
+        help="Make requests over a proxy. e.g. socks5://127.0.0.1:1080",
+    )
+    parser.add_argument(
+        "--dump-response",
+        action="store_true",
+        dest="dump_response",
+        default=False,
+        help="Dump the HTTP response to stdout for targeted debugging.",
+    )
+    parser.add_argument(
+        "--json",
+        "-j",
+        metavar="JSON_FILE",
+        dest="json_file",
+        default=None,
+        help="Load the site list from this JSON file or URL instead of the bundled one.",
+    )
+    parser.add_argument(
+        "--timeout",
+        action="store",
+        metavar="TIMEOUT",
+        dest="timeout",
+        type=timeout_check,
+        default=60,
+        help="Time (in seconds) to wait for response to requests (Default: 60)",
+    )
+    parser.add_argument(
+        "--print-all",
+        action="store_true",
+        dest="print_all",
+        default=False,
+        help="Output sites where the username was not found.",
+    )
+    parser.add_argument(
+        "--print-found",
+        action="store_true",
+        dest="print_found",
+        default=True,
+        help="Output sites where the username was found (also if exported as file).",
+    )
+    parser.add_argument(
+        "--no-color",
+        action="store_true",
+        dest="no_color",
+        default=False,
+        help="Don't color terminal output",
+    )
+    parser.add_argument(
+        "username",
+        nargs="+",
+        metavar="USERNAMES",
+        action="store",
+        help="One or more usernames to check with social networks. Check similar usernames using {?} (replace to '_', '-', '.').",
+    )
+    parser.add_argument(
+        "--browse",
+        "-b",
+        action="store_true",
+        dest="browse",
+        default=False,
+        help="Browse to all results on default browser.",
+    )
+
+    parser.add_argument(
+        "--no-verify",
+        action="store_true",
+        dest="no_verify",
+        default=False,
+        help="Skip the false-positive check (by default every hit is re-probed "
+             "with two random usernames and dropped if the site reports either "
+             "one as found).",
+    )
+
+    parser.add_argument(
+        "--local",
+        "-l",
+        action="store_true",
+        default=False,
+        help="Deprecated: the bundled data.json is now the default.",
+    )
+
+    parser.add_argument(
+        "--nsfw",
+        action="store_true",
+        default=False,
+        help="Include checking of NSFW sites from default list.",
+    )
+
+    parser.add_argument(
+        "--txt",
+        action="store_true",
+        dest="output_txt",
+        default=False,
+        help="Enable creation of a txt file",
+    )
+
+    args = parser.parse_args()
+
+    # If the user presses CTRL-C, exit gracefully without throwing errors
+    signal.signal(signal.SIGINT, handler)
+
+    # Make prompts
+    if args.proxy is not None:
+        print("Using the proxy: " + args.proxy)
+
+    if args.no_color:
+        # Disable color output.
+        init(strip=True, convert=False)
+    else:
+        # Enable color output.
+        init(autoreset=True)
+
+    # Check if both output methods are entered as input.
+    if args.output is not None and args.folderoutput is not None:
+        print("You can only use one of the output methods.")
+        sys.exit(1)
+
+    # Check validity for single username output.
+    if args.output is not None and len(args.username) != 1:
+        print("You can only use --output with a single username")
+        sys.exit(1)
+
+    # Create object with all information about sites we are aware of.
+    # The bundled data.json is used unless --json points somewhere else.
+    try:
+        sites = SitesInformation(args.json_file)
+    except (OSError, ValueError) as error:
+        print(f"ERROR:  {error}")
+        sys.exit(1)
+
+    if not args.nsfw:
+        sites.remove_nsfw_sites(do_not_remove=args.site_list)
+
+    # Create original dictionary from SitesInformation() object.
+    # Eventually, the rest of the code will be updated to use the new object
+    # directly, but this will glue the two pieces together.
+    site_data_all = {site.name: site.information for site in sites}
+    if args.site_list == []:
+        # Not desired to look at a sub-set of sites
+        site_data = site_data_all
+    else:
+        # User desires to selectively run queries on a sub-set of the site list.
+        # Make sure that the sites are supported & build up pruned site database.
+        site_data = {}
+        site_missing = []
+        for site in args.site_list:
+            matches = {
+                name: info for name, info in site_data_all.items()
+                if site.lower() == name.lower()
+            }
+            site_data.update(matches)
+            if not matches:
+                # Build up list of sites not supported for future error message.
+                site_missing.append(f"'{site}'")
+
+        if site_missing:
+            print(f"Error: Desired sites not found: {', '.join(site_missing)}.")
+
+        if not site_data:
+            sys.exit(1)
+
+    # Create notify object for query results.
+    query_notify = QueryNotifyPrint(
+        result=None, verbose=args.verbose, print_all=args.print_all, browse=args.browse
+    )
+
+    # Run report on all specified users.
+    all_usernames = []
+    for username in args.username:
+        if check_for_parameter(username):
+            all_usernames.extend(multiple_usernames(username))
+        else:
+            all_usernames.append(username)
+    for username in all_usernames:
+        results = shinichi(
+            username,
+            site_data,
+            query_notify,
+            dump_response=args.dump_response,
+            proxy=args.proxy,
+            timeout=args.timeout,
+            verify=not args.no_verify,
+        )
+
+        include_all = args.print_all
+
+        if args.output_txt:
+            txt_file = args.output or output_path(username, "txt", args.folderoutput)
+            write_txt(txt_file, results)
+
+        if args.csv:
+            write_csv(
+                output_path(username, "csv", args.folderoutput),
+                username, results, include_all,
+            )
+
+        if args.xlsx:
+            write_xlsx(
+                output_path(username, "xlsx", args.folderoutput),
+                username, results, include_all,
+            )
+
+        print()
+    query_notify.finish()
+
+
+if __name__ == "__main__":
+    main()

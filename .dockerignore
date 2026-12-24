@@ -1,0 +1,12 @@
+# Only pyproject.toml, docs/pypi.md and shinichi_project/ are needed to build.
+.git
+.github
+.venv
+.pytest_cache
+.ruff_cache
+**/__pycache__
+tests
+docs/images
+*.txt
+*.csv
+*.xlsx

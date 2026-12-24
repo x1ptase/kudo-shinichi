@@ -1,0 +1,31 @@
+# Changelog
+
+Notable changes to Shinichi. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - Unreleased
+
+First release under the Shinichi name. The version number starts again from 0.1.0.
+
+### Changed
+
+- Python 3.10 or newer is required.
+- `--folderoutput` now applies to XLSX files as well as TXT and CSV.
+- XLSX files are written with `openpyxl` directly. URLs are clickable links instead of
+  `=HYPERLINK()` formulas.
+- CSV and XLSX cells that start with `=`, `+`, `-` or `@` are saved as text, so a spreadsheet app
+  does not run them as formulas.
+- The command line code moved from `shinichi_project/shinichi.py` to `shinichi_project/cli.py`, and
+  file output to `shinichi_project/export.py`. The `shinichi` command now points to
+  `shinichi_project.cli:main`.
+- The Docker image uses Debian bookworm and runs as a non-root user.
+- CI runs ruff and a Docker build, on pull requests and on pushes to `main`. Online tests run weekly.
+
+### Added
+
+- `LICENSE` file (MIT), keeping the upstream copyright notice.
+
+### Removed
+
+- Unused dependencies `stem`, `certifi` and `pandas`. `tomli` is installed only on Python 3.10.
+- The check for running `shinichi_project/shinichi.py` directly as a script.
+- Author and maintainer fields inherited from the upstream project.

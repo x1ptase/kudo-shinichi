@@ -1,22 +1,16 @@
-#! /usr/bin/env python3
-
 """
 Shinichi: Find Usernames Across Social Networks Module
 
-This module contains the main logic to search for usernames at social
-networks.
+Lets ``python3 -m shinichi_project`` work the same as the ``shinichi`` command.
 """
 
 import sys
 
-
 if __name__ == "__main__":
-    # Check if the user is using the correct version of Python
-    python_version = sys.version.split()[0]
-
-    if sys.version_info < (3, 9):
-        print(f"Shinichi requires Python 3.9+\nYou are using Python {python_version}, which is not supported by Shinichi.")
+    if sys.version_info < (3, 10):  # noqa: UP036 - friendly message on old Pythons
+        python_version = sys.version.split()[0]
+        print(f"Shinichi requires Python 3.10+\nYou are using Python {python_version}, which is not supported by Shinichi.")
         sys.exit(1)
 
-    from shinichi_project import shinichi
-    shinichi.main()
+    from shinichi_project import cli
+    cli.main()

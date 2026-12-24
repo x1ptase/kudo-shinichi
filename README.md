@@ -30,9 +30,9 @@ A surviving hit means the name is taken on that site. It does not show who owns 
 
 ## Install and run
 
-Requires Python 3.9 or newer.
+Requires Python 3.10 or newer.
 
-With `make`, which sets up `.venv` on first use:
+With `make`, which sets up `.venv` on first use with the newest Python 3.10+ it finds:
 
 ```bash
 make run NAME=user123
@@ -52,6 +52,7 @@ With Docker:
 ```bash
 docker build -t shinichi .
 docker run --rm shinichi user123
+docker run --rm -v "$PWD:/shinichi" shinichi user123 --csv   # keep the output file
 ```
 
 `python3 -m shinichi_project` works the same as the `shinichi` command.
@@ -82,7 +83,9 @@ Nothing is written to disk unless you ask.
 | `--xlsx` | `<username>.xlsx` | The same columns as CSV, in a spreadsheet |
 
 - With `--print-all`, CSV and XLSX list every site checked, not only the hits.
-- `--folderoutput DIR` puts TXT and CSV files in `DIR`. XLSX files still go to the current directory.
+- `--folderoutput DIR` puts TXT, CSV and XLSX files in `DIR`, creating it if needed.
+- Cells that start with `=`, `+`, `-` or `@` are saved as plain text, so opening a file in a
+  spreadsheet app never runs them as formulas. XLSX links are clickable.
 - `--output FILE` renames the TXT file. It needs `--txt` and a single username.
 
 Run `shinichi --help` for every option.
@@ -101,7 +104,8 @@ make lint    # ruff
 make help    # all targets
 ```
 
-Pull requests run the offline tests on Python 3.10 to 3.13. Site definitions live in
+Pull requests and pushes to `main` run ruff, the offline tests on Python 3.10 to 3.13, and a
+Docker build. The online tests run once a week against live sites. Site definitions live in
 `shinichi_project/resources/data.json`, described by `data.schema.json` next to it. Sites that could
 not be checked reliably are recorded in [removed-sites.md](docs/removed-sites.md).
 

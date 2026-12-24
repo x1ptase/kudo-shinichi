@@ -1,6 +1,9 @@
 import os
+
 from shinichi_interactives import Interactives
+
 import shinichi_project
+
 
 def test_versioning() -> None:
     # Ensure __version__ matches version presented to the user

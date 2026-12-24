@@ -1,10 +1,13 @@
-import pytest
 import random
-import string
 import re
-from shinichi_project.shinichi import shinichi
+import string
+
+import pytest
+
 from shinichi_project.notify import QueryNotify
 from shinichi_project.result import QueryStatus
+from shinichi_project.shinichi import shinichi
+
 #from shinichi_interactives import Interactives
 
 
@@ -63,7 +66,7 @@ class TestLiveTargets:
         num_attempts: int = 3
         attempted_usernames: list[str] = []
         status: QueryStatus = QueryStatus.CLAIMED
-        for i in range(num_attempts):
+        for _ in range(num_attempts):
             acceptable_types = string.ascii_letters + string.digits
             random_handle = ''.join(random.choice(acceptable_types) for _ in range (random_len))
             attempted_usernames.append(random_handle)
@@ -85,7 +88,7 @@ class TestLiveTargets:
         num_attempts: int = 3
         attempted_usernames: list[str] = []
         status: QueryStatus = QueryStatus.CLAIMED
-        for i in range(num_attempts):
+        for _ in range(num_attempts):
             acceptable_types = string.ascii_letters + string.digits
             random_handle = ''.join(random.choice(acceptable_types) for _ in range (random_len))
             attempted_usernames.append(random_handle)

@@ -7,10 +7,9 @@ from __future__ import annotations
 
 import json
 import os
-import requests
 import secrets
-from typing import Optional
 
+import requests
 
 DEFAULT_DATA_FILE = os.path.join(os.path.dirname(__file__), "resources", "data.json")
 
@@ -80,7 +79,7 @@ class SiteInformation:
 class SitesInformation:
     def __init__(
             self,
-            data_file_path: Optional[str] = None,
+            data_file_path: str | None = None,
         ):
         """Create Sites Information Object.
 
@@ -122,10 +121,10 @@ class SitesInformation:
             # Reference is to a URL.
             try:
                 response = requests.get(url=data_file_path, timeout=30)
-            except Exception as error:
+            except requests.exceptions.RequestException as error:
                 raise FileNotFoundError(
                     f"Problem while attempting to access data file URL '{data_file_path}':  {error}"
-                )
+                ) from error
 
             if response.status_code != 200:
                 raise FileNotFoundError(f"Bad response while accessing "
@@ -133,26 +132,26 @@ class SitesInformation:
                                         )
             try:
                 site_data = response.json()
-            except Exception as error:
+            except ValueError as error:
                 raise ValueError(
                     f"Problem parsing json contents at '{data_file_path}':  {error}."
-                )
+                ) from error
 
         else:
             # Reference is to a file.
             try:
-                with open(data_file_path, "r", encoding="utf-8") as file:
+                with open(data_file_path, encoding="utf-8") as file:
                     try:
                         site_data = json.load(file)
-                    except Exception as error:
+                    except ValueError as error:
                         raise ValueError(
                             f"Problem parsing json contents at '{data_file_path}':  {error}."
-                        )
+                        ) from error
 
-            except FileNotFoundError:
+            except FileNotFoundError as error:
                 raise FileNotFoundError(f"Problem while attempting to access "
                                         f"data file '{data_file_path}'."
-                                        )
+                                        ) from error
 
         site_data.pop('$schema', None)
 
@@ -174,12 +173,12 @@ class SitesInformation:
             except KeyError as error:
                 raise ValueError(
                     f"Problem parsing json contents at '{data_file_path}':  Missing attribute {error}."
-                )
+                ) from error
             except TypeError:
                 print(f"Encountered TypeError parsing json contents for target '{site_name}' at {data_file_path}\nSkipping target.\n")
 
 
-    def remove_nsfw_sites(self, do_not_remove: Optional[list] = None):
+    def remove_nsfw_sites(self, do_not_remove: list | None = None):
         """
         Remove NSFW sites from the sites, if isNSFW flag is true for site
 

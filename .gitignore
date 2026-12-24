@@ -227,7 +227,9 @@ __marimo__/
 .AppleDouble
 ._*
 
-# Shinichi scan output (<username>.txt / .csv / .xlsx)
-*.txt
-*.csv
-*.xlsx
+# Shinichi scan output (<username>.txt / .csv / .xlsx) written to the repo root.
+# Only the root is ignored, so text or CSV files in subfolders are still tracked.
+/*.txt
+/*.csv
+/*.xlsx
+!/requirements*.txt
