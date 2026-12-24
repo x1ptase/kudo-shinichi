@@ -101,6 +101,7 @@ also contacts that URL.
 ```bash
 make test    # tests that need no network
 make lint    # ruff
+make hooks   # block commits and pushes to main
 make help    # all targets
 ```
 

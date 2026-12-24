@@ -9,7 +9,7 @@ PYTHON ?= $(shell for p in python3.13 python3.12 python3.11 python3.10 python3; 
 	&& { echo $$p; break; }; done)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup run test lint clean distclean
+.PHONY: help setup hooks run test lint clean distclean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -25,7 +25,10 @@ $(STAMP): pyproject.toml
 	$(PIP) install -q -e . pytest jsonschema rstr ruff
 	@touch $(STAMP)
 
-setup: $(STAMP) ## Create .venv and install dependencies
+setup: $(STAMP) hooks ## Create .venv, install dependencies and git hooks
+
+hooks: ## Use the repo's git hooks (block commits and pushes to main)
+	git config core.hooksPath .githooks
 
 run: $(STAMP) ## Scan a username: make run NAME=name [ARGS="..."]
 	@test -n "$(NAME)" || (echo "Usage: make run NAME=<username> [ARGS=\"--site GitHub\"]"; exit 1)

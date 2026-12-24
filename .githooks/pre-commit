@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuse to commit on main. Work on a branch named <type>/<short-description> (see AGENTS.md).
+branch=$(git symbolic-ref --short -q HEAD)
+
+if [ "$branch" = "main" ]; then
+    echo "Commit on main refused: create a branch first." >&2
+    echo "  git fetch && git switch -c <type>/<short-description> origin/main" >&2
+    exit 1
+fi
+exit 0
