@@ -1,0 +1,12 @@
+#!/bin/sh
+# Refuse to push to main. Changes reach main only through a pull request (see AGENTS.md).
+protected="refs/heads/main"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "$protected" ]; then
+        echo "Push to main refused: open a pull request from a feature branch instead." >&2
+        echo "  git switch -c <type>/<short-description>" >&2
+        exit 1
+    fi
+done
+exit 0
