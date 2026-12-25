@@ -21,6 +21,7 @@ First release under the Shinichi name. The version number starts again from 0.1.
   file output to `shinichi_project/export.py`. The `shinichi` command now points to
   `shinichi_project.cli:main`.
 - The Docker image uses Debian bookworm and runs as a non-root user.
+- Ctrl-C stops a scan at once instead of waiting for pending requests, and exits with code 130.
 - CI runs ruff and a Docker build, on pull requests and on pushes to `main`. Online tests run weekly.
 
 ### Fixed
