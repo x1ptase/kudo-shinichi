@@ -115,3 +115,9 @@ not be checked reliably are recorded in [removed-sites.md](docs/removed-sites.md
 ## Responsible use
 
 Only look up your own accounts, or those of people who have agreed to it.
+
+## Credits
+
+Shinichi is based on [Sherlock](https://github.com/sherlock-project/sherlock) by the Sherlock Project
+and its contributors. The site list and the core lookup code come from there. Both projects use the
+MIT license; see [LICENSE](LICENSE).
