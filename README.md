@@ -21,8 +21,7 @@ Some sites answer "found" for any name at all. Shinichi therefore does not trust
    unless the site is known to use that code for missing accounts.
 3. **Cross-examine.** Each site that said "found" is asked again about two random usernames.
 4. **Report.** The hit survives only if neither random name also comes back as found, blocked or
-   undetermined. A random name that the site's naming rules reject cannot be compared, so it does
-   not count against the hit.
+   undetermined. The random names are chosen to fit the site's naming rules.
 
 Because of step 3, results are printed after the checks finish rather than one by one. In a terminal,
 a counter shows how many sites have answered so far.

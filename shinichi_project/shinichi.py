@@ -525,9 +525,31 @@ def _scan(
     return results_total
 
 
-def _random_username(length: int = 14) -> str:
-    """Return a random username that almost certainly exists nowhere."""
-    return "".join(random.choices(string.ascii_lowercase + string.digits, k=length))
+def _control_usernames() -> list[str]:
+    """Return random usernames that almost certainly exist nowhere.
+
+    The first one suits nearly every site: 12 letters are accepted by rules
+    that limit the length, forbid digits or require a letter at the start.
+    The second one is for sites that require an underscore.
+    """
+    letters = "".join(random.choices(string.ascii_lowercase, k=12))
+    return [letters, f"{letters[:6]}_{letters[6:]}"]
+
+
+def _group_by_control(site_data: dict[str, dict[str, str]]) -> dict[str, dict[str, dict[str, str]]]:
+    """Map fresh control usernames to the sites whose naming rules accept them.
+
+    Sites that accept none of them are left out.
+    """
+    candidates = _control_usernames()
+    groups = {}
+    for name, net_info in site_data.items():
+        regex_check = net_info.get("regexCheck")
+        for candidate in candidates:
+            if not regex_check or re.search(regex_check, candidate):
+                groups.setdefault(candidate, {})[name] = net_info
+                break
+    return groups
 
 
 def shinichi(
@@ -574,17 +596,23 @@ def shinichi(
         # Two independent random usernames: a flaky site must answer
         # "not found" for both before its positive result is trusted.
         for attempt in (1, 2):
-            control = _scan(
-                _random_username(), subset, quiet, False, proxy, timeout,
-                progress=partial(query_notify.progress, f"Verifying hits, round {attempt} of 2"),
-            )
-            for name in claimed:
-                # AVAILABLE proves the site can tell real and missing accounts
-                # apart. ILLEGAL means the random name was rejected by the
-                # site's username rules, so there is nothing to compare: keep.
-                reason = reasons.get(control[name]["status"].status)
-                if reason is not None:
-                    failures.setdefault(name, reason)
+            groups = _group_by_control(subset)
+            total = sum(len(sites) for sites in groups.values())
+            stage = f"Verifying hits, round {attempt} of 2"
+            done_before = 0
+            for control_name, sites in groups.items():
+                def progress(done, _total, offset=done_before, total=total, stage=stage):
+                    query_notify.progress(stage, offset + done, total)
+
+                control = _scan(control_name, sites, quiet, False, proxy, timeout, progress=progress)
+                done_before += len(sites)
+                for name, result in control.items():
+                    # AVAILABLE proves the site can tell real and missing
+                    # accounts apart. A site whose naming rules reject every
+                    # control name has nothing to compare, so its hit is kept.
+                    reason = reasons.get(result["status"].status)
+                    if reason is not None:
+                        failures.setdefault(name, reason)
         for name, reason in failures.items():
             old = results[name]["status"]
             results[name]["status"] = QueryResult(

@@ -26,6 +26,9 @@ First release under the Shinichi name. The version number starts again from 0.1.
 
 ### Fixed
 
+- Random usernames used to verify hits now fit every bundled site's naming rules. Before, 18 sites
+  could skip one or both verification rounds, and 1337x, ResearchGate and RuneScape always did.
+- Tuna: missing accounts are recognised by HTTP 500, and the sample username is a valid one.
 - HTTP 401, 403, 408, 429 and 5xx answers are reported as undetermined instead of "found" or
   "not found". `--print-all` shows the code. A site that uses one of them for missing accounts lists
   it in `errorCode`.

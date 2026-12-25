@@ -2549,11 +2549,12 @@
     "username_claimed": "ashu"
   },
   "Tuna": {
+    "errorCode": 500,
     "errorType": "status_code",
     "regexCheck": "^[a-z0-9]{4,40}$",
     "url": "https://tuna.voicemod.net/user/{}",
     "urlMain": "https://tuna.voicemod.net/",
-    "username_claimed": "bob"
+    "username_claimed": "bobby"
   },
   "Tweakers": {
     "errorType": "status_code",
