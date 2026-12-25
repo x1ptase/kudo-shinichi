@@ -6,11 +6,12 @@ output files.
 
 from __future__ import annotations
 
+import os
 import signal
 import sys
 from argparse import ArgumentParser, ArgumentTypeError, RawDescriptionHelpFormatter
 
-from colorama import init
+from colorama import Style, init
 
 from shinichi_project import __longname__, __shortname__, __version__
 from shinichi_project.export import output_path, write_csv, write_txt, write_xlsx
@@ -44,15 +45,22 @@ def timeout_check(value):
     return float_value
 
 
-def handler(signal_received, frame):
-    """Exit gracefully without throwing errors
-
-    Source: https://www.devdungeon.com/content/python-catch-sigint-ctrl-c
-    """
-    sys.exit(0)
-
-
 def main():
+    """Run the command line, and stop at once on Ctrl-C."""
+    # Set explicitly: a process started in the background may inherit "ignore".
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        run()
+    except KeyboardInterrupt:
+        print(f"{Style.RESET_ALL}\nStopped.")
+        sys.stdout.flush()
+        # A normal exit waits for every request thread, up to --timeout each.
+        # 130 is the usual exit code for a program stopped by Ctrl-C.
+        os._exit(130)
+
+
+def run():
+    """Parse arguments, scan each username and write the requested files."""
     parser = ArgumentParser(
         formatter_class=RawDescriptionHelpFormatter,
         description=f"{__longname__} (Version {__version__})",
@@ -211,9 +219,6 @@ def main():
     )
 
     args = parser.parse_args()
-
-    # If the user presses CTRL-C, exit gracefully without throwing errors
-    signal.signal(signal.SIGINT, handler)
 
     # Make prompts
     if args.proxy is not None:
