@@ -20,6 +20,12 @@ First release under the Shinichi name. The version number starts again from 0.1.
 - The Docker image uses Debian bookworm and runs as a non-root user.
 - CI runs ruff and a Docker build, on pull requests and on pushes to `main`. Online tests run weekly.
 
+### Fixed
+
+- HTTP 401, 403, 408, 429 and 5xx answers are reported as undetermined instead of "found" or
+  "not found". `--print-all` shows the code. A site that uses one of them for missing accounts lists
+  it in `errorCode`.
+
 ### Added
 
 - `LICENSE` file (MIT), keeping the upstream copyright notice.

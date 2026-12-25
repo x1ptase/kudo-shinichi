@@ -114,6 +114,30 @@ def get_response(request_future, error_type, social_network):
     return response, error_context, exception_text
 
 
+def _is_inconclusive(response, net_info) -> bool:
+    """Tell whether a response says nothing about the username.
+
+    Sites answer 401, 403 or 429 when they block or rate limit a client, and
+    408 or 5xx when they fail. Such an answer still counts if the page holds
+    the site's "no such user" message, or if the site lists the code in
+    ``errorCode``.
+    """
+    code = response.status_code
+    if code not in (401, 403, 408, 429) and code < 500:
+        return False
+
+    error_codes = net_info.get("errorCode", [])
+    if isinstance(error_codes, int):
+        error_codes = [error_codes]
+    if code in error_codes:
+        return False
+
+    messages = net_info.get("errorMsg", [])
+    if isinstance(messages, str):
+        messages = [messages]
+    return not any(message in response.text for message in messages)
+
+
 def interpolate_string(input_object, username):
     if isinstance(input_object, str):
         return input_object.replace("{}", username)
@@ -362,6 +386,9 @@ def _scan(
 
         elif any(hitMsg in r.text for hitMsg in WAFHitMsgs):
             query_status = QueryStatus.WAF
+
+        elif _is_inconclusive(r, net_info):
+            error_context = f"Blocked or failed (HTTP {r.status_code})"
 
         else:
             if any(errtype not in ["message", "status_code", "response_url"] for errtype in error_type):

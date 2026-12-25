@@ -786,6 +786,7 @@
     "username_claimed": "blue"
   },
   "Eintracht Frankfurt Forum": {
+    "errorCode": 500,
     "errorType": "status_code",
     "regexCheck": "^[^.]*?$",
     "url": "https://community.eintracht.de/fans/{}",
@@ -2919,6 +2920,7 @@
     "username_claimed": "blue"
   },
   "eintracht": {
+    "errorCode": 500,
     "errorType": "status_code",
     "regexCheck": "^[^.]*?$",
     "url": "https://community.eintracht.de/fans/{}",

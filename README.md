@@ -16,7 +16,9 @@ Some sites answer "found" for any name at all. Shinichi therefore does not trust
 1. **Filter.** If a username breaks a site's naming rules, that site is not contacted.
 2. **Probe.** The remaining sites are queried in parallel (up to 20 at a time). Depending on the site,
    the verdict comes from the HTTP status, a "no such user" message in the page, or a redirect.
-   Known bot-protection pages are recognised and never counted as a hit.
+   Known bot-protection pages are recognised and never counted as a hit. Answers that mean "blocked"
+   or "server failure" (HTTP 401, 403, 408, 429 and 5xx) are undetermined: neither found nor missing,
+   unless the site is known to use that code for missing accounts.
 3. **Cross-examine.** Each site that said "found" is asked again about two random usernames.
 4. **Report.** The hit survives only if neither random name also comes back as found, blocked or
    undetermined. A random name that the site's naming rules reject cannot be compared, so it does
