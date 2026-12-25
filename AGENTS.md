@@ -39,7 +39,7 @@
 
 ## Khi làm xong
 
-- Chạy kiểm tra: `<điền lệnh test/lint của repo>`. Nếu không chạy được thì nói rõ.
+- Chạy kiểm tra: `make test` và `make lint`. Nếu không chạy được thì nói rõ.
 - Báo lại:
   1. Tóm tắt ngắn những gì đã thay đổi.
   2. Commit message.
