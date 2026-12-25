@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import os
+import re
 
 from shinichi_project.result import QueryResult, QueryStatus
 
@@ -23,12 +24,19 @@ COLUMNS = [
 # Spreadsheet apps treat a cell that starts with one of these as a formula.
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
+# Not allowed in file names on Windows; "/" is a folder separator everywhere.
+_UNSAFE_IN_FILE_NAME = re.compile(r'[\x00-\x1f/\\:*?"<>|]')
+
 Results = dict[str, dict[str, "str | QueryResult"]]
 
 
 def output_path(username: str, extension: str, folder: str | None = None) -> str:
-    """Return the path for ``<username>.<extension>``, inside ``folder`` if given."""
-    file_name = f"{username}.{extension}"
+    """Return the path for ``<username>.<extension>``, inside ``folder`` if given.
+
+    Characters that file names cannot hold are percent-encoded.
+    """
+    safe_name = _UNSAFE_IN_FILE_NAME.sub(lambda match: f"%{ord(match[0]):02X}", username)
+    file_name = f"{safe_name}.{extension}"
     if folder:
         os.makedirs(folder, exist_ok=True)
         return os.path.join(folder, file_name)
