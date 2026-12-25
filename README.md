@@ -24,7 +24,8 @@ Some sites answer "found" for any name at all. Shinichi therefore does not trust
    undetermined. A random name that the site's naming rules reject cannot be compared, so it does
    not count against the hit.
 
-Because of step 3, results are printed after the checks finish rather than one by one.
+Because of step 3, results are printed after the checks finish rather than one by one. In a terminal,
+a counter shows how many sites have answered so far.
 `--print-all` shows what was dropped and why. `--no-verify` turns steps 3 and 4 off: results come
 sooner, with more false positives.
 

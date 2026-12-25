@@ -32,6 +32,7 @@ First release under the Shinichi name. The version number starts again from 0.1.
 
 ### Added
 
+- A counter in the terminal shows how many sites have answered during a scan.
 - `LICENSE` file (MIT), keeping the upstream copyright notice.
 
 ### Removed
