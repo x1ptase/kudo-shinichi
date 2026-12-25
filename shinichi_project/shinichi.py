@@ -10,6 +10,8 @@ from __future__ import annotations
 import random
 import re
 import string
+from concurrent.futures import as_completed
+from functools import partial
 from time import monotonic
 from urllib.parse import quote, urlsplit
 
@@ -181,6 +183,7 @@ def _scan(
     dump_response: bool = False,
     proxy: str | None = None,
     timeout: int = 60,
+    progress=None,
 ) -> dict[str, dict[str, str | QueryResult]]:
     """Run Shinichi Analysis.
 
@@ -196,6 +199,9 @@ def _scan(
     proxy                  -- String indicating the proxy URL
     timeout                -- Time in seconds to wait before timing out request.
                               Default is 60 seconds.
+    progress               -- Function called as progress(done, total) each
+                              time a site has answered. Results are then
+                              processed only after every site has answered.
 
     Return Value:
     Dictionary containing results from report. Key of dictionary is the name
@@ -347,6 +353,15 @@ def _scan(
 
         # Add this site's results into final dictionary with all the other results.
         results_total[social_network] = results_site
+
+    if progress is not None:
+        futures = [
+            site_data[name]["request_future"]
+            for name, results_site in results_total.items()
+            if "status" not in results_site
+        ]
+        for done, _future in enumerate(as_completed(futures), start=1):
+            progress(done, len(futures))
 
     # Open the file containing account links
     for social_network, net_info in site_data.items():
@@ -539,7 +554,10 @@ def shinichi(
 
     query_notify.start(username)
     quiet = QueryNotify()
-    results = _scan(username, site_data, quiet, dump_response, proxy, timeout)
+    results = _scan(
+        username, site_data, quiet, dump_response, proxy, timeout,
+        progress=partial(query_notify.progress, "Checking sites"),
+    )
 
     claimed = [
         name for name, res in results.items()
@@ -555,8 +573,11 @@ def shinichi(
         failures: dict[str, str] = {}
         # Two independent random usernames: a flaky site must answer
         # "not found" for both before its positive result is trusted.
-        for _ in range(2):
-            control = _scan(_random_username(), subset, quiet, False, proxy, timeout)
+        for attempt in (1, 2):
+            control = _scan(
+                _random_username(), subset, quiet, False, proxy, timeout,
+                progress=partial(query_notify.progress, f"Verifying hits, round {attempt} of 2"),
+            )
             for name in claimed:
                 # AVAILABLE proves the site can tell real and missing accounts
                 # apart. ILLEGAL means the random name was rejected by the

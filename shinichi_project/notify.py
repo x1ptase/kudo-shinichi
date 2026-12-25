@@ -3,6 +3,7 @@
 This module defines the objects for notifying the caller about the
 results of queries.
 """
+import sys
 import webbrowser
 
 from colorama import Fore, Style
@@ -74,6 +75,25 @@ class QueryNotify:
         """
 
         self.result = result
+
+
+    def progress(self, stage, done, total):
+        """Notify Progress.
+
+        Notify method for how far a verified scan has come. Results of such a
+        scan arrive only at the end, so this is the only sign of life until
+        then. This method will typically be overridden by higher level classes
+        that will inherit from it.
+
+        Keyword Arguments:
+        self                   -- This object.
+        stage                  -- String describing the current step.
+        done                   -- Number of sites that have answered.
+        total                  -- Number of sites contacted in this step.
+
+        Return Value:
+        Nothing.
+        """
 
 
     def finish(self, message=None):
@@ -249,6 +269,32 @@ class QueryNotifyPrint(QueryNotify):
             raise ValueError(
                 f"Unknown Query Status '{result.status}' for site '{self.result.site_name}'"
             )
+
+
+    def progress(self, stage, done, total):
+        """Notify Progress.
+
+        Shows a counter that rewrites itself on one line, and removes it when
+        the step is done. It goes to stderr, and only to a terminal, so
+        redirected output stays clean.
+
+        Keyword Arguments:
+        self                   -- This object.
+        stage                  -- String describing the current step.
+        done                   -- Number of sites that have answered.
+        total                  -- Number of sites contacted in this step.
+
+        Return Value:
+        Nothing.
+        """
+        if not sys.stderr.isatty():
+            return
+        text = f"{stage}: {done}/{total}"
+        if done == total:
+            # Overwrite with spaces: --no-color strips escape codes.
+            text = " " * len(text) + "\r"
+        sys.stderr.write("\r" + text)
+        sys.stderr.flush()
 
 
     def finish(self, message="The processing has been finished."):
