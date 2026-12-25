@@ -11,6 +11,7 @@ import random
 import re
 import string
 from time import monotonic
+from urllib.parse import quote, urlsplit
 
 import requests
 from requests_futures.sessions import FuturesSession
@@ -130,6 +131,17 @@ def check_for_parameter(username):
     return "{?}" in username
 
 
+def _fits_in_host(url_template, encoded_username):
+    """Tell whether the username can be used where the site's URL needs it.
+
+    Some sites put the username in the host name (``https://{}.example.com``).
+    Characters such as ``/`` or ``@`` would send the request to another host.
+    """
+    if not url_template or "{}" not in urlsplit(url_template).netloc:
+        return True
+    return "%" not in encoded_username
+
+
 checksymbols = ["_", "-", "."]
 
 
@@ -191,6 +203,10 @@ def _scan(
         max_workers=max_workers, session=underlying_session
     )
 
+    # Encode everything with a meaning in URLs, so "a/b?c" stays one name.
+    # Payloads are sent as JSON and use the username as typed.
+    encoded_username = quote(username, safe="")
+
     # Results from analysis of all sites
     results_total = {}
 
@@ -212,11 +228,15 @@ def _scan(
             headers.update(net_info["headers"])
 
         # URL of user on site (if it exists)
-        url = interpolate_string(net_info["url"], username.replace(' ', '%20'))
+        url = interpolate_string(net_info["url"], encoded_username)
 
         # Don't make request if username is invalid for the site
         regex_check = net_info.get("regexCheck")
-        if regex_check and re.search(regex_check, username) is None:
+        if (
+            (regex_check and re.search(regex_check, username) is None)
+            or not _fits_in_host(net_info["url"], encoded_username)
+            or not _fits_in_host(net_info.get("urlProbe"), encoded_username)
+        ):
             # No need to do the check at the site: this username is not allowed.
             results_site["status"] = QueryResult(
                 username, social_network, url, QueryStatus.ILLEGAL
@@ -254,7 +274,7 @@ def _scan(
             else:
                 # There is a special URL for probing existence separate
                 # from where the user profile normally can be found.
-                url_probe = interpolate_string(url_probe, username)
+                url_probe = interpolate_string(url_probe, encoded_username)
 
             if request is None:
                 if net_info["errorType"] == "status_code":

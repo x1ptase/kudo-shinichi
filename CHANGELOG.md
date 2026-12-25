@@ -9,6 +9,9 @@ First release under the Shinichi name. The version number starts again from 0.1.
 ### Changed
 
 - Python 3.10 or newer is required.
+- Usernames are fully encoded in URLs, so a name such as `a/b?c` is looked up as typed. Sites that put
+  the username in the host name are skipped when the name does not fit there.
+- Characters that file names cannot hold are percent-encoded in output files: `a/b` gives `a%2Fb.txt`.
 - `--folderoutput` now applies to XLSX files as well as TXT and CSV.
 - XLSX files are written with `openpyxl` directly. URLs are clickable links instead of
   `=HYPERLINK()` formulas.
