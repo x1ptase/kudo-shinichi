@@ -8,6 +8,7 @@ random usernames, and sites that cannot tell them apart are left out of the resu
 ```bash
 shinichi user123                    # check one username
 shinichi user1 user2                # check several
+shinichi --input-file names.txt     # check the names in a file
 shinichi user123 --site GitHub      # check one site
 shinichi user123 --print-all        # also show misses and dropped hits
 shinichi user123 --csv              # save the hits to user123.csv

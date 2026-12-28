@@ -30,13 +30,17 @@ _UNSAFE_IN_FILE_NAME = re.compile(r'[\x00-\x1f/\\:*?"<>|]')
 Results = dict[str, dict[str, "str | QueryResult"]]
 
 
-def output_path(username: str, extension: str, folder: str | None = None) -> str:
-    """Return the path for ``<username>.<extension>``, inside ``folder`` if given.
+def _safe_file_name(text: str) -> str:
+    """Percent-encode the characters that file names cannot hold."""
+    return _UNSAFE_IN_FILE_NAME.sub(lambda match: f"%{ord(match[0]):02X}", text)
+
+
+def output_path(username: str, extension: str, folder: str | None = None, prefix: str = "") -> str:
+    """Return the path for ``<prefix><username>.<extension>``, inside ``folder`` if given.
 
     Characters that file names cannot hold are percent-encoded.
     """
-    safe_name = _UNSAFE_IN_FILE_NAME.sub(lambda match: f"%{ord(match[0]):02X}", username)
-    file_name = f"{safe_name}.{extension}"
+    file_name = f"{_safe_file_name(prefix)}{_safe_file_name(username)}.{extension}"
     if folder:
         os.makedirs(folder, exist_ok=True)
         return os.path.join(folder, file_name)
