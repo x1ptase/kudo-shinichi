@@ -88,12 +88,6 @@
   "urlMain": "https://rive.app/",
   "username_claimed": "blue"
   },
-  "2Dimensions": {
-    "errorType": "status_code",
-    "url": "https://2Dimensions.com/a/{}",
-    "urlMain": "https://2Dimensions.com/",
-    "username_claimed": "blue"
-  },
   "7Cups": {
     "errorType": "status_code",
     "url": "https://www.7cups.com/@{}",
@@ -348,13 +342,6 @@
     "url": "https://forum.arduino.cc/u/{}/summary",
     "urlMain": "https://forum.arduino.cc/",
     "username_claimed": "system"
-  },
-  "ArtStation": {
-    "errorType": "status_code",
-    "url": "https://www.artstation.com/{}",
-    "urlMain": "https://www.artstation.com/",
-    "urlProbe": "https://www.artstation.com/users/{}.json",
-    "username_claimed": "Blue"
   },
   "Asciinema": {
     "errorType": "status_code",
@@ -892,18 +879,6 @@
     "username_claimed": "testuser",
     "regexCheck": "^[a-zA-Z0-9_-]{3,30}$"
   },
-  "Coinvote": {
-    "errorType": "status_code",
-    "url": "https://coinvote.cc/profile/{}",
-    "urlMain": "https://coinvote.cc/",
-    "username_claimed": "blue"
-  },
-  "ColourLovers": {
-    "errorType": "status_code",
-    "url": "https://www.colourlovers.com/lover/{}",
-    "urlMain": "https://www.colourlovers.com/",
-    "username_claimed": "blue"
-  },
   "Contently": {
     "errorType": "response_url",
     "errorUrl": "https://contently.com",
@@ -1202,12 +1177,6 @@
     "urlMain": "https://www.eyeem.com/",
     "username_claimed": "blue"
   },
-  "F3.cool": {
-    "errorType": "status_code",
-    "url": "https://f3.cool/{}/",
-    "urlMain": "https://f3.cool/",
-    "username_claimed": "blue"
-  },
   "Fameswap": {
     "errorType": "status_code",
     "url": "https://fameswap.com/user/{}",
@@ -1314,13 +1283,6 @@
     "regexCheck": "^(?!-)[a-zA-Z0-9_.-]{2,255}(?<!\\.)$",
     "url": "https://gitlab.gnome.org/{}",
     "urlMain": "https://gitlab.gnome.org/",
-    "username_claimed": "adam"
-  },
-  "GaiaOnline": {
-    "errorMsg": "No user ID specified or user does not exist",
-    "errorType": "message",
-    "url": "https://www.gaiaonline.com/profiles/{}",
-    "urlMain": "https://www.gaiaonline.com/",
     "username_claimed": "adam"
   },
   "Gamespot": {
@@ -1619,13 +1581,6 @@
     "urlMain": "https://hubpages.com/",
     "username_claimed": "blue"
   },
-  "Hubski": {
-    "errorMsg": "No such user",
-    "errorType": "message",
-    "url": "https://hubski.com/user/{}",
-    "urlMain": "https://hubski.com/",
-    "username_claimed": "blue"
-  },
   "HudsonRock": {
     "errorMsg": "This username is not associated",
     "errorType": "message",
@@ -1651,13 +1606,6 @@
     "url": "https://ifunny.co/user/{}",
     "urlMain": "https://ifunny.co/",
     "username_claimed": "agua"
-  },
-  "IRC-Galleria": {
-    "errorType": "response_url",
-    "errorUrl": "https://irc-galleria.net/users/search?username={}",
-    "url": "https://irc-galleria.net/user/{}",
-    "urlMain": "https://irc-galleria.net/",
-    "username_claimed": "appas"
   },
   "Icons8 Community": {
     "errorType": "status_code",
@@ -2268,13 +2216,6 @@
     "urlMain": "https://outgress.com/",
     "username_claimed": "pylapp"
   },
-  "PCGamer": {
-    "errorMsg": "The specified member cannot be found. Please enter a member's entire name.",
-    "errorType": "message",
-    "url": "https://forums.pcgamer.com/members/?username={}",
-    "urlMain": "https://pcgamer.com",
-    "username_claimed": "admin"
-  },
   "PSNProfiles.com": {
     "errorType": "response_url",
     "errorUrl": "https://psnprofiles.com/?psnId={}",
@@ -2294,13 +2235,6 @@
     "errorType": "message",
     "url": "https://pastebin.com/u/{}",
     "urlMain": "https://pastebin.com/",
-    "username_claimed": "blue"
-  },
-  "Patched": {
-    "errorMsg": "The member you specified is either invalid or doesn't exist.",
-    "errorType": "message",
-    "url": "https://patched.sh/User/{}",
-    "urlMain": "https://patched.sh/",
     "username_claimed": "blue"
   },
   "Patreon": {
@@ -2379,12 +2313,6 @@
     "username_claimed": "blue",
     "request_method": "GET"
   },
-  "Periscope": {
-    "errorType": "status_code",
-    "url": "https://www.periscope.tv/{}/",
-    "urlMain": "https://www.periscope.tv/",
-    "username_claimed": "blue"
-  },
   "Pinkbike": {
     "errorType": "status_code",
     "regexCheck": "^[^.]*?$",
@@ -2444,13 +2372,6 @@
     "urlMain": "https://www.polygon.com/",
     "username_claimed": "swiftstickler"
   },
-  "Polymart": {
-    "errorType": "response_url",
-    "errorUrl": "https://polymart.org/user/-1",
-    "url": "https://polymart.org/user/{}",
-    "urlMain": "https://polymart.org/",
-    "username_claimed": "craciu25yt"
-  },
   "Pornhub": {
     "errorType": "status_code",
     "isNSFW": true,
@@ -2502,13 +2423,6 @@
     "url": "https://proza.ru/avtor/{}",
     "urlMain": "https://proza.ru/",
     "username_claimed": "admin"
-  },
-  "PyPi": {
-    "errorType": "status_code",
-    "url": "https://pypi.org/user/{}",
-    "urlProbe": "https://pypi.org/_includes/administer-user-include/{}",
-    "urlMain": "https://pypi.org",
-    "username_claimed": "Blue"
   },
   "Python.org Discussions": {
     "errorMsg": "Oops! That page doesn’t exist or is private.",
@@ -2855,13 +2769,6 @@
     "urlMain": "https://splice.com/",
     "username_claimed": "splice"
   },
-  "Splits.io": {
-    "errorType": "status_code",
-    "regexCheck": "^[^.]*?$",
-    "url": "https://splits.io/users/{}",
-    "urlMain": "https://splits.io",
-    "username_claimed": "cambosteve"
-  },
   "Sporcle": {
     "errorType": "status_code",
     "url": "https://www.sporcle.com/user/{}/people",
@@ -2873,12 +2780,6 @@
     "url": "https://www.sportlerfrage.net/nutzer/{}",
     "urlMain": "https://www.sportlerfrage.net/",
     "username_claimed": "sportlerfrage"
-  },
-  "SportsRU": {
-    "errorType": "status_code",
-    "url": "https://www.sports.ru/profile/{}/",
-    "urlMain": "https://www.sports.ru/",
-    "username_claimed": "blue"
   },
   "Spotify": {
     "errorType": "status_code",
@@ -3065,13 +2966,6 @@
     "urlMain": "https://www.tradingview.com/",
     "username_claimed": "blue"
   },
-  "Trakt": {
-    "errorType": "status_code",
-    "regexCheck": "^[^.]*$",
-    "url": "https://www.trakt.tv/users/{}",
-    "urlMain": "https://www.trakt.tv/",
-    "username_claimed": "blue"
-  },
   "TrashboxRU": {
     "errorType": "status_code",
     "regexCheck": "^[A-Za-z0-9_-]{3,16}$",
@@ -3191,13 +3085,6 @@
     "urlMain": "https://velog.io/",
     "urlProbe": "https://v2.velog.io/rss/@{}",
     "username_claimed": "qlgks1"
-  },
-  "Velomania": {
-    "errorMsg": "\u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c \u043d\u0435 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d \u0438 \u043d\u0435 \u0438\u043c\u0435\u0435\u0442 \u043f\u0440\u043e\u0444\u0438\u043b\u044f \u0434\u043b\u044f \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u0430.",
-    "errorType": "message",
-    "url": "https://forum.velomania.ru/member.php?username={}",
-    "urlMain": "https://forum.velomania.ru/",
-    "username_claimed": "red"
   },
   "Venmo": {
     "errorMsg": ["Venmo | Page Not Found"],
@@ -3447,12 +3334,6 @@
     "urlMain": "https://www.babyblog.ru/",
     "username_claimed": "blue"
   },
-  "chaos.social": {
-    "errorType": "status_code",
-    "url": "https://chaos.social/@{}",
-    "urlMain": "https://chaos.social/",
-    "username_claimed": "rixx"
-  },
   "couchsurfing": {
     "errorType": "status_code",
     "url": "https://www.couchsurfing.com/people/{}",
@@ -3669,12 +3550,6 @@
     "urlProbe": "https://www.minds.com/api/v3/register/validate?username={}",
     "username_claimed": "john"
   },
-  "moikrug": {
-    "errorType": "status_code",
-    "url": "https://moikrug.ru/{}",
-    "urlMain": "https://moikrug.ru/",
-    "username_claimed": "blue"
-  },
   "mstdn.io": {
     "errorType": "status_code",
     "url": "https://mstdn.io/@{}",
@@ -3706,12 +3581,6 @@
     "urlMain": "https://note.com/",
     "username_claimed": "blue"
   },
-  "npm": {
-    "errorType": "status_code",
-    "url": "https://www.npmjs.com/~{}",
-    "urlMain": "https://www.npmjs.com/",
-    "username_claimed": "kennethsweezy"
-  },
   "omg.lol": {
     "errorMsg": "\"available\": true",
     "errorType": "message",
@@ -3719,14 +3588,6 @@
     "urlMain": "https://home.omg.lol",
     "urlProbe": "https://api.omg.lol/address/{}/availability",
     "username_claimed": "adam"
-  },
-  "opennet": {
-    "errorMsg": "\u0418\u043c\u044f \u0443\u0447\u0430\u0441\u0442\u043d\u0438\u043a\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e",
-    "errorType": "message",
-    "regexCheck": "^[^-]*$",
-    "url": "https://www.opennet.ru/~{}",
-    "urlMain": "https://www.opennet.ru/",
-    "username_claimed": "anonismus"
   },
   "osu!": {
     "errorType": "status_code",
@@ -3794,12 +3655,6 @@
     "urlMain": "https://spletnik.ru/",
     "username_claimed": "blue"
   },
-  "svidbook": {
-    "errorType": "status_code",
-    "url": "https://www.svidbook.ru/user/{}",
-    "urlMain": "https://www.svidbook.ru/",
-    "username_claimed": "green"
-  },
   "threads": {
     "errorMsg": "<title>Threads • Log in</title>",
     "errorType": "message",
@@ -3809,12 +3664,6 @@
     "url": "https://www.threads.net/@{}",
     "urlMain": "https://www.threads.net/",
     "username_claimed": "zuck"
-  },
-  "toster": {
-    "errorType": "status_code",
-    "url": "https://www.toster.ru/user/{}/answers",
-    "urlMain": "https://www.toster.ru/",
-    "username_claimed": "adam"
   },
   "tumblr": {
     "errorType": "status_code",
@@ -3864,16 +3713,6 @@
     "urlMain": "https://platzi.com/",
     "username_claimed": "freddier",
     "request_method": "GET"
-  },
-  "BabyRu": {
-    "url": "https://www.baby.ru/u/{}",
-    "urlMain": "https://www.baby.ru/",
-    "errorType": "message",
-    "errorMsg": [
-      "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430, \u043a\u043e\u0442\u043e\u0440\u0443\u044e \u0432\u044b \u0438\u0441\u043a\u0430\u043b\u0438, \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430",
-      "\u0414\u043e\u0441\u0442\u0443\u043f \u0441 \u0432\u0430\u0448\u0435\u0433\u043e IP-\u0430\u0434\u0440\u0435\u0441\u0430 \u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e \u043e\u0433\u0440\u0430\u043d\u0438\u0447\u0435\u043d"
-    ],
-    "username_claimed": "example"
   },
   "Wowhead": {
     "url": "https://wowhead.com/user={}",

@@ -1995,3 +1995,308 @@ __2025-07-06 :__ Site appears to have gone offline in March and hasn't come back
     "username_claimed": "GalaxyRG"
   },
 ```
+
+
+## 2Dimensions
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Available (HTTP 404), two random usernames are Available (HTTP 404), Available (HTTP 404). The Sherlock project has also removed this site.
+```json
+  "2Dimensions": {
+    "errorType": "status_code",
+    "url": "https://2Dimensions.com/a/{}",
+    "urlMain": "https://2Dimensions.com/",
+    "username_claimed": "blue"
+  },
+```
+
+
+## ArtStation
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (blocked from the test network): the known account is WAF (HTTP 403), two random usernames are WAF (HTTP 403), WAF (HTTP 403). The Sherlock project has also removed this site.
+```json
+  "ArtStation": {
+    "errorType": "status_code",
+    "url": "https://www.artstation.com/{}",
+    "urlMain": "https://www.artstation.com/",
+    "urlProbe": "https://www.artstation.com/users/{}.json",
+    "username_claimed": "Blue"
+  },
+```
+
+
+## BabyRu
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (blocked from the test network): the known account is WAF (HTTP 403), two random usernames are WAF (HTTP 403), WAF (HTTP 403). The Sherlock project has also removed this site.
+```json
+  "BabyRu": {
+    "url": "https://www.baby.ru/u/{}",
+    "urlMain": "https://www.baby.ru/",
+    "errorType": "message",
+    "errorMsg": [
+      "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430, \u043a\u043e\u0442\u043e\u0440\u0443\u044e \u0432\u044b \u0438\u0441\u043a\u0430\u043b\u0438, \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430",
+      "\u0414\u043e\u0441\u0442\u0443\u043f \u0441 \u0432\u0430\u0448\u0435\u0433\u043e IP-\u0430\u0434\u0440\u0435\u0441\u0430 \u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e \u043e\u0433\u0440\u0430\u043d\u0438\u0447\u0435\u043d"
+    ],
+    "username_claimed": "example"
+  },
+```
+
+
+## chaos.social
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (blocked from the test network): the known account is Unknown (HTTP ?), two random usernames are Unknown (HTTP ?), Unknown (HTTP ?). The Sherlock project has also removed this site.
+```json
+  "chaos.social": {
+    "errorType": "status_code",
+    "url": "https://chaos.social/@{}",
+    "urlMain": "https://chaos.social/",
+    "username_claimed": "rixx"
+  },
+```
+
+
+## Coinvote
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Available (HTTP 410), two random usernames are Available (HTTP 410), Available (HTTP 410). The Sherlock project has also removed this site.
+```json
+  "Coinvote": {
+    "errorType": "status_code",
+    "url": "https://coinvote.cc/profile/{}",
+    "urlMain": "https://coinvote.cc/",
+    "username_claimed": "blue"
+  },
+```
+
+
+## ColourLovers
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (blocked from the test network): the known account is WAF (HTTP 403), two random usernames are WAF (HTTP 403), WAF (HTTP 403). The Sherlock project has also removed this site.
+```json
+  "ColourLovers": {
+    "errorType": "status_code",
+    "url": "https://www.colourlovers.com/lover/{}",
+    "urlMain": "https://www.colourlovers.com/",
+    "username_claimed": "blue"
+  },
+```
+
+
+## F3.cool
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Claimed (HTTP 200), two random usernames are Claimed (HTTP 200), Claimed (HTTP 200). The Sherlock project has also removed this site.
+```json
+  "F3.cool": {
+    "errorType": "status_code",
+    "url": "https://f3.cool/{}/",
+    "urlMain": "https://f3.cool/",
+    "username_claimed": "blue"
+  },
+```
+
+
+## GaiaOnline
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (blocked from the test network): the known account is Unknown (HTTP 403), two random usernames are Unknown (HTTP 403), Unknown (HTTP 403). The Sherlock project has also removed this site.
+```json
+  "GaiaOnline": {
+    "errorMsg": "No user ID specified or user does not exist",
+    "errorType": "message",
+    "url": "https://www.gaiaonline.com/profiles/{}",
+    "urlMain": "https://www.gaiaonline.com/",
+    "username_claimed": "adam"
+  },
+```
+
+
+## Hubski
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Claimed (HTTP 200), two random usernames are Claimed (HTTP 200), Claimed (HTTP 200). The Sherlock project has also removed this site.
+```json
+  "Hubski": {
+    "errorMsg": "No such user",
+    "errorType": "message",
+    "url": "https://hubski.com/user/{}",
+    "urlMain": "https://hubski.com/",
+    "username_claimed": "blue"
+  },
+```
+
+
+## IRC-Galleria
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (blocked from the test network): the known account is Unknown (HTTP 403), two random usernames are Unknown (HTTP 403), Unknown (HTTP 403). The Sherlock project has also removed this site.
+```json
+  "IRC-Galleria": {
+    "errorType": "response_url",
+    "errorUrl": "https://irc-galleria.net/users/search?username={}",
+    "url": "https://irc-galleria.net/user/{}",
+    "urlMain": "https://irc-galleria.net/",
+    "username_claimed": "appas"
+  },
+```
+
+
+## moikrug
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Available (HTTP 404), two random usernames are Available (HTTP 404), Available (HTTP 404). The Sherlock project has also removed this site.
+```json
+  "moikrug": {
+    "errorType": "status_code",
+    "url": "https://moikrug.ru/{}",
+    "urlMain": "https://moikrug.ru/",
+    "username_claimed": "blue"
+  },
+```
+
+
+## npm
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (blocked from the test network): the known account is WAF (HTTP 403), two random usernames are WAF (HTTP 403), WAF (HTTP 403). The Sherlock project has also removed this site.
+```json
+  "npm": {
+    "errorType": "status_code",
+    "url": "https://www.npmjs.com/~{}",
+    "urlMain": "https://www.npmjs.com/",
+    "username_claimed": "kennethsweezy"
+  },
+```
+
+
+## opennet
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (blocked from the test network): the known account is Unknown (HTTP ?), two random usernames are Unknown (HTTP ?), Unknown (HTTP ?). The Sherlock project has also removed this site.
+```json
+  "opennet": {
+    "errorMsg": "\u0418\u043c\u044f \u0443\u0447\u0430\u0441\u0442\u043d\u0438\u043a\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e",
+    "errorType": "message",
+    "regexCheck": "^[^-]*$",
+    "url": "https://www.opennet.ru/~{}",
+    "urlMain": "https://www.opennet.ru/",
+    "username_claimed": "anonismus"
+  },
+```
+
+
+## Patched
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (blocked from the test network): the known account is Unknown (HTTP 403), two random usernames are Available (HTTP 404), Available (HTTP 404). The Sherlock project has also removed this site.
+```json
+  "Patched": {
+    "errorMsg": "The member you specified is either invalid or doesn't exist.",
+    "errorType": "message",
+    "url": "https://patched.sh/User/{}",
+    "urlMain": "https://patched.sh/",
+    "username_claimed": "blue"
+  },
+```
+
+
+## PCGamer
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Claimed (HTTP 200), two random usernames are Claimed (HTTP 200), Claimed (HTTP 200). The Sherlock project has also removed this site.
+```json
+  "PCGamer": {
+    "errorMsg": "The specified member cannot be found. Please enter a member's entire name.",
+    "errorType": "message",
+    "url": "https://forums.pcgamer.com/members/?username={}",
+    "urlMain": "https://pcgamer.com",
+    "username_claimed": "admin"
+  },
+```
+
+
+## Periscope
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Available (HTTP 404), two random usernames are Available (HTTP 404), Available (HTTP 404). The Sherlock project has also removed this site.
+```json
+  "Periscope": {
+    "errorType": "status_code",
+    "url": "https://www.periscope.tv/{}/",
+    "urlMain": "https://www.periscope.tv/",
+    "username_claimed": "blue"
+  },
+```
+
+
+## Polymart
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Available (HTTP 301), two random usernames are Available (HTTP 301), Available (HTTP 301). The Sherlock project has also removed this site.
+```json
+  "Polymart": {
+    "errorType": "response_url",
+    "errorUrl": "https://polymart.org/user/-1",
+    "url": "https://polymart.org/user/{}",
+    "urlMain": "https://polymart.org/",
+    "username_claimed": "craciu25yt"
+  },
+```
+
+
+## PyPi
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Available (HTTP 404), two random usernames are Available (HTTP 404), Available (HTTP 404). The Sherlock project has also removed this site.
+```json
+  "PyPi": {
+    "errorType": "status_code",
+    "url": "https://pypi.org/user/{}",
+    "urlProbe": "https://pypi.org/_includes/administer-user-include/{}",
+    "urlMain": "https://pypi.org",
+    "username_claimed": "Blue"
+  },
+```
+
+
+## Splits.io
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Available (HTTP 404), two random usernames are Available (HTTP 404), Available (HTTP 404). The Sherlock project has also removed this site.
+```json
+  "Splits.io": {
+    "errorType": "status_code",
+    "regexCheck": "^[^.]*?$",
+    "url": "https://splits.io/users/{}",
+    "urlMain": "https://splits.io",
+    "username_claimed": "cambosteve"
+  },
+```
+
+
+## SportsRU
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (blocked from the test network): the known account is Unknown (HTTP 403), two random usernames are Unknown (HTTP 403), Unknown (HTTP 403). The Sherlock project has also removed this site.
+```json
+  "SportsRU": {
+    "errorType": "status_code",
+    "url": "https://www.sports.ru/profile/{}/",
+    "urlMain": "https://www.sports.ru/",
+    "username_claimed": "blue"
+  },
+```
+
+
+## svidbook
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Available (HTTP 410), two random usernames are Available (HTTP 410), Available (HTTP 410). The Sherlock project has also removed this site.
+```json
+  "svidbook": {
+    "errorType": "status_code",
+    "url": "https://www.svidbook.ru/user/{}",
+    "urlMain": "https://www.svidbook.ru/",
+    "username_claimed": "green"
+  },
+```
+
+
+## toster
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Available (HTTP 404), two random usernames are Available (HTTP 404), Available (HTTP 404). The Sherlock project has also removed this site.
+```json
+  "toster": {
+    "errorType": "status_code",
+    "url": "https://www.toster.ru/user/{}/answers",
+    "urlMain": "https://www.toster.ru/",
+    "username_claimed": "adam"
+  },
+```
+
+
+## Trakt
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Claimed (HTTP 200), two random usernames are Claimed (HTTP 200), Claimed (HTTP 200). The Sherlock project has also removed this site.
+```json
+  "Trakt": {
+    "errorType": "status_code",
+    "regexCheck": "^[^.]*$",
+    "url": "https://www.trakt.tv/users/{}",
+    "urlMain": "https://www.trakt.tv/",
+    "username_claimed": "blue"
+  },
+```
+
+
+## Velomania
+__2026-12-28 :__ Shinichi's own test on 2026-12-28 (fails the test): the known account is Claimed (HTTP 200), two random usernames are Claimed (HTTP 200), Claimed (HTTP 200). The Sherlock project has also removed this site.
+```json
+  "Velomania": {
+    "errorMsg": "\u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c \u043d\u0435 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d \u0438 \u043d\u0435 \u0438\u043c\u0435\u0435\u0442 \u043f\u0440\u043e\u0444\u0438\u043b\u044f \u0434\u043b\u044f \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u0430.",
+    "errorType": "message",
+    "url": "https://forum.velomania.ru/member.php?username={}",
+    "urlMain": "https://forum.velomania.ru/",
+    "username_claimed": "red"
+  },
+```

@@ -2,7 +2,7 @@
   <img src="docs/images/banner.svg" alt="Shinichi" width="100%"/>
 </p>
 
-Shinichi takes a username, asks 604 websites whether an account with that name exists, and then
+Shinichi takes a username, asks 580 websites whether an account with that name exists, and then
 cross-examines every "yes" before showing it to you.
 
 <p align="center">
