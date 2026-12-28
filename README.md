@@ -2,7 +2,7 @@
   <img src="docs/images/banner.svg" alt="Shinichi" width="100%"/>
 </p>
 
-Shinichi takes a username, asks 481 websites whether an account with that name exists, and then
+Shinichi takes a username, asks 604 websites whether an account with that name exists, and then
 cross-examines every "yes" before showing it to you.
 
 <p align="center">
@@ -67,7 +67,7 @@ docker run --rm -v "$PWD:/shinichi" shinichi user123 --csv   # keep the output f
 | Check names from a file, one per line (`-` reads standard input) | `shinichi --input-file names.txt` |
 | Try `john_doe`, `john-doe` and `john.doe` | `shinichi 'john{?}doe'` |
 | Check only some sites | `shinichi user123 --site GitHub --site Reddit` |
-| Include adult sites (19, skipped by default) | `shinichi user123 --nsfw` |
+| Include adult sites (23, skipped by default) | `shinichi user123 --nsfw` |
 | See misses, errors and dropped hits | `shinichi user123 --print-all` |
 | Give up on slow sites sooner (default 60 s) | `shinichi user123 --timeout 15` |
 | Go through a proxy or Tor | `shinichi user123 --proxy socks5://127.0.0.1:9050` |
