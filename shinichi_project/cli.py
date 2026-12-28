@@ -13,12 +13,13 @@ import signal
 import sys
 from argparse import ArgumentParser, ArgumentTypeError, RawDescriptionHelpFormatter
 
-from colorama import Style, init
+from colorama import Fore, Style, init
 
 from shinichi_project import __longname__, __shortname__, __version__
 from shinichi_project.export import output_path, write_csv, write_txt, write_xlsx
 from shinichi_project.notify import QueryNotifyPrint
-from shinichi_project.shinichi import check_for_parameter, multiple_usernames, shinichi
+from shinichi_project.result import QueryStatus
+from shinichi_project.shinichi import check_for_parameter, multiple_usernames, shinichi, similar_usernames
 from shinichi_project.sites import SitesInformation
 
 
@@ -227,6 +228,14 @@ def run():
         help="Add PREFIX to the start of the TXT, CSV and XLSX file names.",
     )
     parser.add_argument(
+        "--similar",
+        action="store_true",
+        dest="similar",
+        default=False,
+        help="Also check names that differ in how often a letter repeats (katiee: katie, katieee, ...). "
+             "Needs exactly one --site.",
+    )
+    parser.add_argument(
         "--browse",
         "-b",
         action="store_true",
@@ -307,6 +316,11 @@ def run():
         print("You can only use --output with a single username")
         sys.exit(1)
 
+    if args.similar and len(args.site_list) != 1:
+        parser.error("--similar needs exactly one --site, for example: --similar --site TikTok")
+    if args.similar and args.output is not None:
+        parser.error("--output cannot be used with --similar, which writes one file per username")
+
     # Create object with all information about sites we are aware of.
     # The bundled data.json is used unless --json points somewhere else.
     try:
@@ -358,6 +372,11 @@ def run():
             all_usernames.extend(multiple_usernames(username))
         else:
             all_usernames.append(username)
+    if args.similar:
+        site_name = next(iter(site_data))
+        all_usernames = list(dict.fromkeys(name for username in all_usernames for name in similar_usernames(username)))
+        print(f"Checking {len(all_usernames)} similar usernames on {site_name}: {', '.join(all_usernames)}\n")
+    found = []
     for username in all_usernames:
         results = shinichi(
             username,
@@ -387,7 +406,13 @@ def run():
                 username, results, include_all,
             )
 
+        if args.similar and results[site_name]["status"].status == QueryStatus.CLAIMED:
+            found.append(username)
+
         print()
+    if args.similar:
+        found_text = ", ".join(found) if found else "none"
+        print(f"{Style.BRIGHT}{Fore.GREEN}[*]{Style.RESET_ALL} Found on {site_name}: {found_text}")
     query_notify.finish()
 
 
