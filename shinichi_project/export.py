@@ -100,6 +100,7 @@ def write_csv(path: str, username: str, results: Results, include_all: bool) -> 
 def write_xlsx(path: str, username: str, results: Results, include_all: bool) -> None:
     """Write the same columns as CSV to a spreadsheet, with clickable URLs."""
     from openpyxl import Workbook  # Imported here: only needed for --xlsx.
+    from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 
     url_columns = {COLUMNS.index("url_main"), COLUMNS.index("url_user")}
 
@@ -109,6 +110,9 @@ def write_xlsx(path: str, username: str, results: Results, include_all: bool) ->
     sheet.append(COLUMNS)
     for row_index, row in enumerate(_rows(username, results, include_all), start=2):
         for col_index, value in enumerate(row):
+            if isinstance(value, str):
+                # Control characters make a spreadsheet that Excel cannot open.
+                value = ILLEGAL_CHARACTERS_RE.sub("", value)
             cell = sheet.cell(row=row_index, column=col_index + 1, value=value)
             if isinstance(value, str):
                 # Store text as text, never as a formula.
