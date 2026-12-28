@@ -45,6 +45,25 @@ def timeout_check(value):
     return float_value
 
 
+def read_usernames(path: str) -> list[str]:
+    """Read usernames from ``path`` (``-`` is standard input), one per line.
+
+    Blank lines and lines that start with ``#`` are skipped.
+    """
+    if path == "-":
+        text = sys.stdin.read()
+    else:
+        with open(path, encoding="utf-8") as file:
+            text = file.read()
+    lines = (line.strip() for line in text.removeprefix("\ufeff").splitlines())
+    return [line for line in lines if line and not line.startswith("#")]
+
+
+def merge_usernames(*groups: list[str]) -> list[str]:
+    """Join lists of usernames, dropping repeats and keeping the first order."""
+    return list(dict.fromkeys(name for group in groups for name in group))
+
+
 def main():
     """Run the command line, and stop at once on Ctrl-C."""
     # Set explicitly: a process started in the background may inherit "ignore".
@@ -171,10 +190,24 @@ def run():
     )
     parser.add_argument(
         "username",
-        nargs="+",
+        nargs="*",
         metavar="USERNAMES",
         action="store",
         help="One or more usernames to check with social networks. Check similar usernames using {?} (replace to '_', '-', '.').",
+    )
+    parser.add_argument(
+        "--input-file",
+        metavar="FILE",
+        dest="input_file",
+        help="Read usernames from FILE, one per line (use - for standard input). "
+             "Blank lines and lines starting with # are skipped.",
+    )
+    parser.add_argument(
+        "--filename-prefix",
+        metavar="PREFIX",
+        dest="filename_prefix",
+        default="",
+        help="Add PREFIX to the start of the TXT, CSV and XLSX file names.",
     )
     parser.add_argument(
         "--browse",
@@ -218,7 +251,23 @@ def run():
         help="Enable creation of a txt file",
     )
 
-    args = parser.parse_args()
+    args, unknown = parser.parse_known_args()
+
+    if args.input_file is not None:
+        try:
+            file_usernames = read_usernames(args.input_file)
+        except (OSError, UnicodeDecodeError) as error:
+            parser.error(f"could not read {args.input_file}: {error}")
+        args.username = merge_usernames(args.username, file_usernames)
+    else:
+        args.username = merge_usernames(args.username)
+
+    # Checked by hand, so that a missing username is reported before an
+    # unknown option, as it is for a required argument.
+    if not args.username:
+        parser.error("the following arguments are required: USERNAMES")
+    if unknown:
+        parser.error(f"unrecognized arguments: {' '.join(unknown)}")
 
     # Make prompts
     if args.proxy is not None:
@@ -306,18 +355,18 @@ def run():
         include_all = args.print_all
 
         if args.output_txt:
-            txt_file = args.output or output_path(username, "txt", args.folderoutput)
+            txt_file = args.output or output_path(username, "txt", args.folderoutput, args.filename_prefix)
             write_txt(txt_file, results)
 
         if args.csv:
             write_csv(
-                output_path(username, "csv", args.folderoutput),
+                output_path(username, "csv", args.folderoutput, args.filename_prefix),
                 username, results, include_all,
             )
 
         if args.xlsx:
             write_xlsx(
-                output_path(username, "xlsx", args.folderoutput),
+                output_path(username, "xlsx", args.folderoutput, args.filename_prefix),
                 username, results, include_all,
             )
 

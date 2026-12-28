@@ -64,6 +64,7 @@ docker run --rm -v "$PWD:/shinichi" shinichi user123 --csv   # keep the output f
 | I want to | Command |
 |---|---|
 | Check several names | `shinichi user1 user2 user3` |
+| Check names from a file, one per line (`-` reads standard input) | `shinichi --input-file names.txt` |
 | Try `john_doe`, `john-doe` and `john.doe` | `shinichi 'john{?}doe'` |
 | Check only some sites | `shinichi user123 --site GitHub --site Reddit` |
 | Include adult sites (19, skipped by default) | `shinichi user123 --nsfw` |
@@ -88,6 +89,7 @@ Nothing is written to disk unless you ask.
 - `--folderoutput DIR` puts TXT, CSV and XLSX files in `DIR`, creating it if needed.
 - Cells that start with `=`, `+`, `-` or `@` are saved as plain text, so opening a file in a
   spreadsheet app never runs them as formulas. XLSX links are clickable.
+- `--filename-prefix PREFIX` puts `PREFIX` in front of every file name, for example `PREFIX-user123.csv`.
 - `--output FILE` renames the TXT file. It needs `--txt` and a single username.
 
 Run `shinichi --help` for every option.

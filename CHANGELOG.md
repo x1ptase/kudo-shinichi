@@ -35,6 +35,9 @@ First release under the Shinichi name. The version number starts again from 0.1.
 
 ### Added
 
+- `--input-file FILE` reads usernames from a file, one per line (`-` for standard input). Blank lines
+  and lines starting with `#` are skipped, and repeated names are checked once.
+- `--filename-prefix PREFIX` adds a prefix to the TXT, CSV and XLSX file names.
 - A counter in the terminal shows how many sites have answered during a scan.
 - `LICENSE` file (MIT), keeping the upstream copyright notice.
 
