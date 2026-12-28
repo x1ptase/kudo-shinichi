@@ -171,6 +171,24 @@ def _fits_in_host(url_template, encoded_username):
 checksymbols = ["_", "-", "."]
 
 
+def similar_usernames(username):
+    """Return the username followed by names that differ in how often a letter repeats.
+
+    Every run of the same character is made one longer, and one shorter when
+    it has two or more characters: ``katiee`` gives ``katiee``, ``kkatiee``,
+    ``kaatiee``, ``kattiee``, ``katiiee``, ``katieee`` and ``katie``.
+    """
+    runs = [(match[1], len(match[0])) for match in re.finditer(r"(.)\1*", username, flags=re.DOTALL)]
+    names = [username]
+    for index, (_, length) in enumerate(runs):
+        for new_length in (length + 1, length - 1):
+            if new_length < 1:
+                continue
+            counts = [new_length if i == index else count for i, (_, count) in enumerate(runs)]
+            names.append("".join(char * count for (char, _), count in zip(runs, counts, strict=True)))
+    return list(dict.fromkeys(names))
+
+
 def multiple_usernames(username):
     """replace the parameter with with symbols and return a list of usernames"""
     return [username.replace("{?}", symbol) for symbol in checksymbols]
