@@ -6,7 +6,9 @@ output files.
 
 from __future__ import annotations
 
+import math
 import os
+import re
 import signal
 import sys
 from argparse import ArgumentParser, ArgumentTypeError, RawDescriptionHelpFormatter
@@ -35,14 +37,29 @@ def timeout_check(value):
     NOTE:  Will raise an exception if the timeout in invalid.
     """
 
-    float_value = float(value)
+    try:
+        float_value = float(value)
+    except (TypeError, ValueError) as error:
+        raise ArgumentTypeError(
+            f"Invalid timeout value: {value}. Timeout must be a positive number."
+        ) from error
 
-    if float_value <= 0:
+    # "nan" and "inf" are numbers to float(), but make no sense as a timeout.
+    if not math.isfinite(float_value) or float_value <= 0:
         raise ArgumentTypeError(
             f"Invalid timeout value: {value}. Timeout must be a positive number."
         )
 
     return float_value
+
+
+def redact_proxy_credentials(proxy: str) -> str:
+    """Hide the user name and password in a proxy URL, for printing.
+
+    Everything up to the last ``@`` is hidden, so a password that contains
+    ``@`` is not partly shown.
+    """
+    return re.sub(r"^((?:[A-Za-z][A-Za-z0-9+.-]*://)?).*@", r"\1***@", proxy)
 
 
 def read_usernames(path: str) -> list[str]:
@@ -271,7 +288,7 @@ def run():
 
     # Make prompts
     if args.proxy is not None:
-        print("Using the proxy: " + args.proxy)
+        print("Using the proxy: " + redact_proxy_credentials(args.proxy))
 
     if args.no_color:
         # Disable color output.

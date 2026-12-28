@@ -26,6 +26,10 @@ First release under the Shinichi name. The version number starts again from 0.1.
 
 ### Fixed
 
+- The proxy user name and password are no longer printed: `socks5://user:pass@host` is shown as
+  `socks5://***@host`.
+- `--timeout` rejects `nan`, `inf` and text, instead of accepting them.
+- `--xlsx` no longer fails on a username with control characters. They are left out of the cells.
 - A site that answers HEAD with 405 or 501 is asked again with GET, instead of being reported as
   "not found".
 - More bot-check pages are recognised (Reddit, DDoS-Guard, TikTok, Houzz, Yandex SmartCaptcha and
