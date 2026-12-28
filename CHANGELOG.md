@@ -57,6 +57,8 @@ First release under the Shinichi name. The version number starts again from 0.1.
 
 ### Removed
 
+- 24 sites that no longer gave usable results, such as PyPi, npm, Trakt, Splits.io and PCGamer. The
+  Sherlock project has dropped them as well. Each is recorded in `docs/removed-sites.md`.
 - Unused dependencies `stem`, `certifi` and `pandas`. `tomli` is installed only on Python 3.10.
 - The check for running `shinichi_project/shinichi.py` directly as a script.
 - Author and maintainer fields inherited from the upstream project.
