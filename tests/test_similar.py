@@ -8,22 +8,41 @@ from shinichi_project import cli
 from shinichi_project.result import QueryResult, QueryStatus
 from shinichi_project.shinichi import similar_usernames
 
+REPEATS_OF_KATIEE = {"kkatiee", "kaatiee", "kattiee", "katiiee", "katieee", "katie"}
+
 
 def test_example_from_the_feature_request():
     names = similar_usernames("katiee")
     assert names[0] == "katiee"
     assert {"katie", "katieee"} <= set(names)
-    assert set(names) == {"katiee", "kkatiee", "kaatiee", "kattiee", "katiiee", "katieee", "katie"}
+    assert set(names) == {"katiee", "kat1ee", *REPEATS_OF_KATIEE, *(f"katiee{digit}" for digit in range(10))}
+
+
+def test_i_becomes_1_in_each_place_and_in_all_places():
+    assert {"1ris", "ir1s", "1r1s"} <= set(similar_usernames("iris"))
+    assert "1an" in similar_usernames("Ian")
+    assert not any("1" in name for name in similar_usernames("katee")[:7])
+
+
+def test_digits_are_added_to_the_original_name_only():
+    names = similar_usernames("katiee")
+    assert [f"katiee{digit}" for digit in range(10)] == names[-10:]
+    assert "katieee0" not in names
+    assert "kat1ee0" not in names
 
 
 @pytest.mark.parametrize("username,expected", [
     ("a", ["a", "aa"]),
     ("aa", ["aa", "aaa", "a"]),
-    ("", [""]),
     ("ab", ["ab", "aab", "abb"]),
+    ("i", ["i", "ii", "1"]),
 ])
 def test_small_names(username, expected):
-    assert similar_usernames(username) == expected
+    assert similar_usernames(username) == [*expected, *(f"{username}{digit}" for digit in range(10))]
+
+
+def test_empty_name_stays_empty():
+    assert similar_usernames("") == [""]
 
 
 @pytest.mark.parametrize("username", ["katiee", "john_doe", "aaabbb", "x", "Émile", "a b"])
@@ -66,9 +85,10 @@ def run(monkeypatch, tmp_path):
 def test_scans_every_similar_name_and_lists_the_ones_found(run, capsys):
     scanned = run("katiee", "--similar", "--site", "Fake", claimed={"katie", "katiee"})
     assert scanned[0] == "katiee"
-    assert set(scanned) == {"katiee", "kkatiee", "kaatiee", "kattiee", "katiiee", "katieee", "katie"}
+    assert set(scanned) == set(similar_usernames("katiee"))
+    assert len(scanned) == 18
     output = capsys.readouterr().out
-    assert "Checking 7 similar usernames on Fake" in output
+    assert "Checking 18 similar usernames on Fake" in output
     assert "Found on Fake: katiee, katie" in output
 
 
@@ -96,4 +116,4 @@ def test_similar_needs_one_site(run, capsys, extra, message):
 def test_names_from_several_usernames_are_merged_without_repeats(run):
     scanned = run("ab", "aab", "--similar", "--site", "Fake")
     assert len(scanned) == len(set(scanned))
-    assert {"ab", "aab", "abb", "aaab", "aabb", "b"} <= set(scanned) | {"b"}
+    assert {"ab", "aab", "abb", "aaab", "aabb", "ab0", "aab9"} <= set(scanned)

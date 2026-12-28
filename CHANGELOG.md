@@ -49,8 +49,9 @@ First release under the Shinichi name. The version number starts again from 0.1.
 - 123 sites from the Sherlock project (Modrinth, crates.io, NuGet Gallery, Wallhaven
   and more). Each one was tested with a known account and two random names before it was added. Sherlock
   entries that were blocked from the test network were left out.
-- `--similar` checks names that differ from the given one in how often a letter repeats, on one site
-  chosen with `--site`: `katiee` also tries `katie` and `katieee`. A summary line lists the names found.
+- `--similar` checks similar names on one site chosen with `--site`. `katiee` also tries `katie` and
+  `katieee` (a letter repeated less or more often), `kat1ee` (i written as 1) and `katiee0` to `katiee9`
+  (a digit at the end). A summary line lists the names found.
 - `--input-file FILE` reads usernames from a file, one per line (`-` for standard input). Blank lines
   and lines starting with `#` are skipped, and repeated names are checked once.
 - `--filename-prefix PREFIX` adds a prefix to the TXT, CSV and XLSX file names.

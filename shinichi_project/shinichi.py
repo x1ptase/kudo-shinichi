@@ -172,12 +172,20 @@ checksymbols = ["_", "-", "."]
 
 
 def similar_usernames(username):
-    """Return the username followed by names that differ in how often a letter repeats.
+    """Return the username followed by names that look like it.
 
-    Every run of the same character is made one longer, and one shorter when
-    it has two or more characters: ``katiee`` gives ``katiee``, ``kkatiee``,
-    ``kaatiee``, ``kattiee``, ``katiiee``, ``katieee`` and ``katie``.
+    Each kind of change is made to the original name only, never on top of
+    another one:
+
+    * Every run of the same character is made one longer, and one shorter
+      when it has two or more characters: ``katiee`` gives ``kkatiee``,
+      ``kaatiee``, ``kattiee``, ``katiiee``, ``katieee`` and ``katie``.
+    * The letter i becomes the digit 1, in each place alone and in all
+      places at once: ``kat1ee``.
+    * A digit from 0 to 9 is added at the end: ``katiee0`` to ``katiee9``.
     """
+    if not username:
+        return [username]
     runs = [(match[1], len(match[0])) for match in re.finditer(r"(.)\1*", username, flags=re.DOTALL)]
     names = [username]
     for index, (_, length) in enumerate(runs):
@@ -186,6 +194,12 @@ def similar_usernames(username):
                 continue
             counts = [new_length if i == index else count for i, (_, count) in enumerate(runs)]
             names.append("".join(char * count for (char, _), count in zip(runs, counts, strict=True)))
+
+    places = [index for index, char in enumerate(username) if char in "iI"]
+    names.extend(f"{username[:index]}1{username[index + 1:]}" for index in places)
+    names.append(re.sub("[iI]", "1", username))
+
+    names.extend(f"{username}{digit}" for digit in range(10))
     return list(dict.fromkeys(names))
 
 

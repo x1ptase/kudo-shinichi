@@ -232,8 +232,8 @@ def run():
         action="store_true",
         dest="similar",
         default=False,
-        help="Also check names that differ in how often a letter repeats (katiee: katie, katieee, ...). "
-             "Needs exactly one --site.",
+        help="Also check similar names: letters repeated more or less often (katiee: katie, katieee), "
+             "i written as 1 (kat1ee) and a digit at the end (katiee7). Needs exactly one --site.",
     )
     parser.add_argument(
         "--browse",

@@ -10,7 +10,7 @@ shinichi user123                    # check one username
 shinichi user1 user2                # check several
 shinichi --input-file names.txt     # check the names in a file
 shinichi user123 --site GitHub      # check one site
-shinichi katiee --similar --site TikTok   # also check katie, katieee, ...
+shinichi katiee --similar --site TikTok   # also check katie, kat1ee, katiee7, ...
 shinichi user123 --print-all        # also show misses and dropped hits
 shinichi user123 --csv              # save the hits to user123.csv
 ```

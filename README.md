@@ -67,7 +67,7 @@ docker run --rm -v "$PWD:/shinichi" shinichi user123 --csv   # keep the output f
 | Check names from a file, one per line (`-` reads standard input) | `shinichi --input-file names.txt` |
 | Try `john_doe`, `john-doe` and `john.doe` | `shinichi 'john{?}doe'` |
 | Check only some sites | `shinichi user123 --site GitHub --site Reddit` |
-| Find similar names on one site (`katiee` also tries `katie`, `katieee`, ...) | `shinichi katiee --similar --site TikTok` |
+| Find similar names on one site (`katiee` also tries `katie`, `katieee`, `kat1ee`, `katiee7`, ...) | `shinichi katiee --similar --site TikTok` |
 | Include adult sites (23, skipped by default) | `shinichi user123 --nsfw` |
 | See misses, errors and dropped hits | `shinichi user123 --print-all` |
 | Give up on slow sites sooner (default 60 s) | `shinichi user123 --timeout 15` |
