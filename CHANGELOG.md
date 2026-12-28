@@ -26,6 +26,10 @@ First release under the Shinichi name. The version number starts again from 0.1.
 
 ### Fixed
 
+- A site that answers HEAD with 405 or 501 is asked again with GET, instead of being reported as
+  "not found".
+- More bot-check pages are recognised (Reddit, DDoS-Guard, TikTok, Houzz, Yandex SmartCaptcha and
+  others), as is the Cloudflare `cf-mitigated: challenge` header. They are reported as blocked.
 - Random usernames used to verify hits now fit every bundled site's naming rules. Before, 18 sites
   could skip one or both verification rounds, and 1337x, ResearchGate and RuneScape always did.
 - Tuna: missing accounts are recognised by HTTP 500, and the sample username is a valid one.

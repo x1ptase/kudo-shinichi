@@ -240,6 +240,9 @@ def _scan(
     # Results from analysis of all sites
     results_total = {}
 
+    # Sites checked with HEAD, mapped to what is needed to ask again with GET.
+    head_fallbacks = {}
+
     # First create futures for all requests. This allows for the requests to run in parallel
     for social_network, net_info in site_data.items():
         # Results from analysis of this specific site
@@ -328,25 +331,21 @@ def _scan(
                 # The final result of the request will be what is available.
                 allow_redirects = True
 
-            # This future starts running the request in a new thread, doesn't block the main thread
+            request_kwargs = {
+                "headers": headers,
+                "allow_redirects": allow_redirects,
+                "timeout": timeout,
+                "json": request_payload,
+            }
             if proxy is not None:
-                proxies = {"http": proxy, "https": proxy}
-                future = request(
-                    url=url_probe,
-                    headers=headers,
-                    proxies=proxies,
-                    allow_redirects=allow_redirects,
-                    timeout=timeout,
-                    json=request_payload,
-                )
-            else:
-                future = request(
-                    url=url_probe,
-                    headers=headers,
-                    allow_redirects=allow_redirects,
-                    timeout=timeout,
-                    json=request_payload,
-                )
+                request_kwargs["proxies"] = {"http": proxy, "https": proxy}
+
+            # This future starts running the request in a new thread, doesn't block the main thread
+            future = request(url=url_probe, **request_kwargs)
+
+            if request == session.head and request_method is None:
+                # Some servers refuse HEAD but would answer GET.
+                head_fallbacks[social_network] = (url_probe, request_kwargs)
 
             # Store future in data for access later
             net_info["request_future"] = future
@@ -386,6 +385,16 @@ def _scan(
             request_future=future, error_type=error_type, social_network=social_network
         )
 
+        if social_network in head_fallbacks and r is not None and r.status_code in (405, 501):
+            # 405 Method Not Allowed and 501 Not Implemented say nothing about
+            # the username: ask again with GET.
+            url_probe, request_kwargs = head_fallbacks[social_network]
+            r, error_text, _exception_text = get_response(
+                request_future=session.get(url=url_probe, **request_kwargs),
+                error_type=error_type,
+                social_network=social_network,
+            )
+
         # Get response time for response of our request.
         try:
             response_time = r.elapsed
@@ -413,13 +422,29 @@ def _scan(
             r'.loading-spinner{visibility:hidden}body.no-js .challenge-running{display:none}body.dark{background-color:#222;color:#d9d9d9}body.dark a{color:#fff}body.dark a:hover{color:#ee730a;text-decoration:underline}body.dark .lds-ring div{border-color:#999 transparent transparent}body.dark .font-red{color:#b20f03}body.dark', # 2024-05-13 Cloudflare
             r'<span id="challenge-error-text">', # 2024-11-11 Cloudflare error page
             r'AwsWafIntegration.forceRefreshToken', # 2024-11-11 Cloudfront (AWS)
-            r'{return l.onPageView}}),Object.defineProperty(r,"perimeterxIdentifiers",{enumerable:' # 2024-04-09 PerimeterX / Human Security
+            r'{return l.onPageView}}),Object.defineProperty(r,"perimeterxIdentifiers",{enumerable:', # 2024-04-09 PerimeterX / Human Security
+            r'name="jsc_token"', # 2026-11-08 Reddit JS challenge page
+            r"fetch('/validate-captcha', {", # 2026-11-17 DDoS-Guard captcha page
+            r'Client does not have access rights to the content so server is rejecting to give proper response.', # 2026-11-10 DDoS-Guard 403 page
+            r'SlardarWAF', # 2025-05-17 TikTok SlardarWAF / ByteDance
+            r'<title>Client Challenge</title>', # 2026-11-10 bot challenge page served with HTTP 200
+            r'window.POW_CHALLENGE_DATA=', # 2026-12-21 proof-of-work page served with HTTP 202
+            r'<h1>Just a moment...</h1>', # 2026-12-21 bot check page served with HTTP 200
+            r'<title>Security Verification</title>', # 2026-12-21 bot check page served with HTTP 200
+            r'onload="onCaptchaScriptLoaded()"', # 2026-12-21 Yandex SmartCaptcha page served with HTTP 200
         ]
+
+        # Response headers that give a block away even when the page looks normal.
+        WAFHitHeaders = {
+            "cf-mitigated": "challenge", # 2026-04-05 Cloudflare challenge header, also on HEAD
+        }
 
         if error_text is not None:
             error_context = error_text
 
-        elif any(hitMsg in r.text for hitMsg in WAFHitMsgs):
+        elif any(hitMsg in r.text for hitMsg in WAFHitMsgs) or any(
+            r.headers.get(name, "").lower() == value for name, value in WAFHitHeaders.items()
+        ):
             query_status = QueryStatus.WAF
 
         elif _is_inconclusive(r, net_info):
