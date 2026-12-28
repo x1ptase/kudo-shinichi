@@ -26,6 +26,9 @@ First release under the Shinichi name. The version number starts again from 0.1.
 
 ### Fixed
 
+- 48 site entries that no longer gave correct results were replaced with the fixed versions from the
+  Sherlock project, among them Instagram, Spotify, Discord.bio, Wikipedia, Duolingo, LeetCode, Kaggle and
+  Hashnode. Each was tested with a known account and two random names.
 - The proxy user name and password are no longer printed: `socks5://user:pass@host` is shown as
   `socks5://***@host`.
 - `--timeout` rejects `nan`, `inf` and text, instead of accepting them.
