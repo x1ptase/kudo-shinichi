@@ -12,11 +12,11 @@ import re
 import string
 from concurrent.futures import as_completed
 from functools import partial
-from time import monotonic
 from urllib.parse import quote, urlsplit
 
 import requests
 from requests_futures.sessions import FuturesSession
+from urllib3.exceptions import LocationParseError
 
 from shinichi_project.notify import QueryNotify
 from shinichi_project.result import QueryResult, QueryStatus
@@ -44,10 +44,9 @@ class ShinichiFuturesSession(FuturesSession):
         Return Value:
         Request object.
         """
-        # Record the start time for the request.
         if hooks is None:
             hooks = {}
-        start = monotonic()
+        total_elapsed = 0.0
 
         def response_time(resp, *args, **kwargs):
             """Response Time Hook.
@@ -60,7 +59,11 @@ class ShinichiFuturesSession(FuturesSession):
             Return Value:
             Nothing.
             """
-            resp.elapsed = monotonic() - start
+            # requests times each hop from when it is really sent, so waiting
+            # for a free worker is not counted. Add up the hops of a redirect.
+            nonlocal total_elapsed
+            total_elapsed += resp.elapsed.total_seconds()
+            resp.elapsed = total_elapsed
 
 
         # Install hook to execute when response completes.
@@ -101,14 +104,19 @@ def get_response(request_future, error_type, social_network):
     except requests.exceptions.ProxyError as errp:
         error_context = "Proxy Error"
         exception_text = str(errp)
+    except requests.exceptions.Timeout as errt:
+        # Before ConnectionError: ConnectTimeout is both.
+        error_context = "Timeout Error"
+        exception_text = str(errt)
     except requests.exceptions.ConnectionError as errc:
         error_context = "Error Connecting"
         exception_text = str(errc)
-    except requests.exceptions.Timeout as errt:
-        error_context = "Timeout Error"
-        exception_text = str(errt)
     except requests.exceptions.RequestException as err:
         error_context = "Unknown Error"
+        exception_text = str(err)
+    except LocationParseError as err:
+        # requests lets this one through, for example on a redirect to a bad host.
+        error_context = "Invalid URL"
         exception_text = str(err)
     except UnicodeError as err:
         error_context = "Encoding Error"
@@ -161,11 +169,15 @@ def _fits_in_host(url_template, encoded_username):
     """Tell whether the username can be used where the site's URL needs it.
 
     Some sites put the username in the host name (``https://{}.example.com``).
-    Characters such as ``/`` or ``@`` would send the request to another host.
+    Characters such as ``/`` or ``@`` would send the request to another host,
+    and each part between dots must have 1 to 63 characters.
     """
     if not url_template or "{}" not in urlsplit(url_template).netloc:
         return True
-    return "%" not in encoded_username
+    if "%" in encoded_username:
+        return False
+    host = urlsplit(interpolate_string(url_template, encoded_username)).hostname or ""
+    return len(host) <= 253 and all(0 < len(label) <= 63 for label in host.split("."))
 
 
 checksymbols = ["_", "-", "."]
@@ -298,7 +310,8 @@ def _scan(
         # Don't make request if username is invalid for the site
         regex_check = net_info.get("regexCheck")
         if (
-            (regex_check and re.search(regex_check, username) is None)
+            not username
+            or (regex_check and re.search(regex_check, username) is None)
             or not _fits_in_host(net_info["url"], encoded_username)
             or not _fits_in_host(net_info.get("urlProbe"), encoded_username)
         ):
@@ -317,6 +330,11 @@ def _scan(
             request_method = net_info.get("request_method")
             request_payload = net_info.get("request_payload")
             request = None
+
+            # errorType is one detection method or a list of them.
+            detection = net_info["errorType"]
+            if isinstance(detection, str):
+                detection = [detection]
 
             if request_method is not None:
                 if request_method == "GET":
@@ -342,7 +360,7 @@ def _scan(
                 url_probe = interpolate_string(url_probe, encoded_username)
 
             if request is None:
-                if net_info["errorType"] == "status_code":
+                if detection == ["status_code"]:
                     # In most cases when we are detecting by status code,
                     # it is not necessary to get the entire body:  we can
                     # detect fine with just the HEAD response.
@@ -353,7 +371,7 @@ def _scan(
                     # not respond properly unless we request the whole page.
                     request = session.get
 
-            if net_info["errorType"] == "response_url":
+            if "response_url" in detection:
                 # Site forwards request to a different URL if username not
                 # found.  Disallow the redirect so we can capture the
                 # http status from the original URL request.
