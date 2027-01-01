@@ -91,7 +91,7 @@ Nothing is written to disk unless you ask.
 - Cells that start with `=`, `+`, `-` or `@` are saved as plain text, so opening a file in a
   spreadsheet app never runs them as formulas. XLSX links are clickable.
 - `--filename-prefix PREFIX` puts `PREFIX` in front of every file name, for example `PREFIX-user123.csv`.
-- `--output FILE` renames the TXT file. It needs `--txt` and a single username.
+- `--output FILE` saves the TXT result to `FILE`, with or without `--txt`. It needs a single username.
 
 Run `shinichi --help` for every option.
 

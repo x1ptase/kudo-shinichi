@@ -26,6 +26,10 @@ First release under the Shinichi name. The version number starts again from 0.1.
 
 ### Fixed
 
+- `--output FILE` writes the file without `--txt` too. Before, nothing was saved and no error was shown.
+  It is refused for a name with `{?}`, which overwrote the file for each variant.
+- An unusable entry in a `--json` list is skipped with a warning instead of stopping the scan, and a list
+  with no usable sites is an error. A local file whose name starts with `http` can be loaded.
 - A username such as `a..b`, or one longer than 63 characters, no longer stops the whole scan. Sites that
   put the name in the host name are skipped, and an invalid address from a site is reported as an error.
 - An empty username is rejected by every site instead of being reported as found.
@@ -52,6 +56,8 @@ First release under the Shinichi name. The version number starts again from 0.1.
 
 ### Added
 
+- A misspelled `--site` name gets suggestions: `tiktk` suggests `TikTok`.
+- A warning when no site gave a usable answer, so a network failure does not look like "not found".
 - 123 sites from the Sherlock project (Modrinth, crates.io, NuGet Gallery, Wallhaven
   and more). Each one was tested with a known account and two random names before it was added. Sherlock
   entries that were blocked from the test network were left out.
