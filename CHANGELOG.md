@@ -26,6 +26,12 @@ First release under the Shinichi name. The version number starts again from 0.1.
 
 ### Fixed
 
+- A username such as `a..b`, or one longer than 63 characters, no longer stops the whole scan. Sites that
+  put the name in the host name are skipped, and an invalid address from a site is reported as an error.
+- An empty username is rejected by every site instead of being reported as found.
+- Response times no longer include the wait for a free connection slot.
+- A connection that times out is reported as "Timeout Error", not "Error Connecting".
+- A site list entry whose `errorType` is a list is checked the same way as one with a single value.
 - 48 site entries that no longer gave correct results were replaced with the fixed versions from the
   Sherlock project, among them Instagram, Spotify, Discord.bio, Wikipedia, Duolingo, LeetCode, Kaggle and
   Hashnode. Each was tested with a known account and two random names.
