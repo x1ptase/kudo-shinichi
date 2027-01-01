@@ -7,11 +7,41 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
+import sys
 
 import requests
 
 DEFAULT_DATA_FILE = os.path.join(os.path.dirname(__file__), "resources", "data.json")
+
+def _entry_problem(entry) -> str | None:
+    """Return why a site list entry cannot be used, or None if it can."""
+    if not isinstance(entry, dict):
+        return "not an object"
+    for key in ("urlMain", "url", "username_claimed"):
+        if not isinstance(entry.get(key), str):
+            return f"no valid {key}"
+
+    error_types = entry.get("errorType")
+    if isinstance(error_types, str):
+        error_types = [error_types]
+    if not isinstance(error_types, list) or not error_types:
+        return "no valid errorType"
+    for error_type in error_types:
+        if error_type not in ("message", "status_code", "response_url"):
+            return f"unknown errorType {error_type!r}"
+    if "message" in error_types and not entry.get("errorMsg"):
+        return "no errorMsg"
+
+    if entry.get("request_method") not in (None, "GET", "HEAD", "POST", "PUT"):
+        return "unknown request_method"
+    try:
+        re.compile(entry.get("regexCheck") or "")
+    except (re.error, TypeError):
+        return "invalid regexCheck"
+    return None
+
 
 class SiteInformation:
     def __init__(self, name, url_home, url_username_format, username_claimed,
@@ -117,7 +147,7 @@ class SitesInformation:
         if not data_file_path:
             data_file_path = DEFAULT_DATA_FILE
 
-        if data_file_path.lower().startswith("http"):
+        if data_file_path.lower().startswith(("http://", "https://")):
             # Reference is to a URL.
             try:
                 response = requests.get(url=data_file_path, timeout=30)
@@ -153,29 +183,34 @@ class SitesInformation:
                                         f"data file '{data_file_path}'."
                                         ) from error
 
+        if not isinstance(site_data, dict):
+            raise ValueError(f"Problem parsing json contents at '{data_file_path}':  Expected an object of sites.")
+
         site_data.pop('$schema', None)
 
         self.sites = {}
 
         # Add all site information from the json file to internal site list.
-        for site_name in site_data:
-            try:
+        # One bad entry must not stop the whole scan.
+        problems = []
+        for site_name, entry in site_data.items():
+            problem = _entry_problem(entry)
+            if problem is not None:
+                problems.append(f"{site_name} ({problem})")
+                continue
+            self.sites[site_name] = SiteInformation(
+                site_name,
+                entry["urlMain"],
+                entry["url"],
+                entry["username_claimed"],
+                entry,
+                entry.get("isNSFW", False),
+            )
 
-                self.sites[site_name] = \
-                    SiteInformation(site_name,
-                                    site_data[site_name]["urlMain"],
-                                    site_data[site_name]["url"],
-                                    site_data[site_name]["username_claimed"],
-                                    site_data[site_name],
-                                    site_data[site_name].get("isNSFW",False)
-
-                                    )
-            except KeyError as error:
-                raise ValueError(
-                    f"Problem parsing json contents at '{data_file_path}':  Missing attribute {error}."
-                ) from error
-            except TypeError:
-                print(f"Encountered TypeError parsing json contents for target '{site_name}' at {data_file_path}\nSkipping target.\n")
+        if problems:
+            print(f"Warning: Skipping {len(problems)} unusable site(s): {', '.join(problems)}", file=sys.stderr)
+        if not self.sites:
+            raise ValueError(f"No usable sites in '{data_file_path}'.")
 
 
     def remove_nsfw_sites(self, do_not_remove: list | None = None):

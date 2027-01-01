@@ -12,6 +12,7 @@ import re
 import signal
 import sys
 from argparse import ArgumentParser, ArgumentTypeError, RawDescriptionHelpFormatter
+from difflib import get_close_matches
 
 from colorama import Fore, Style, init
 
@@ -128,7 +129,7 @@ def run():
         "--output",
         "-o",
         dest="output",
-        help="If using single username, the output of the result will be saved to this file.",
+        help="Save the TXT result to this file (turns on --txt). Needs a single username.",
     )
     parser.add_argument(
         "--csv",
@@ -312,7 +313,8 @@ def run():
         sys.exit(1)
 
     # Check validity for single username output.
-    if args.output is not None and len(args.username) != 1:
+    # A name with {?} stands for several names.
+    if args.output is not None and (len(args.username) != 1 or check_for_parameter(args.username[0])):
         print("You can only use --output with a single username")
         sys.exit(1)
 
@@ -352,10 +354,15 @@ def run():
             site_data.update(matches)
             if not matches:
                 # Build up list of sites not supported for future error message.
-                site_missing.append(f"'{site}'")
+                site_missing.append(site)
 
         if site_missing:
-            print(f"Error: Desired sites not found: {', '.join(site_missing)}.")
+            print(f"Error: Desired sites not found: {', '.join(repr(site) for site in site_missing)}.")
+            known = {name.lower(): name for name in site_data_all}
+            for site in site_missing:
+                close = get_close_matches(site.lower(), known, n=3, cutoff=0.7)
+                if close:
+                    print(f"For {site!r}, did you mean {', '.join(repr(known[name]) for name in close)}?")
 
         if not site_data:
             sys.exit(1)
@@ -390,7 +397,17 @@ def run():
 
         include_all = args.print_all
 
-        if args.output_txt:
+        contacted = [
+            data["status"].status for data in results.values() if data["status"].status != QueryStatus.ILLEGAL
+        ]
+        if contacted and not include_all and set(contacted) <= {QueryStatus.UNKNOWN, QueryStatus.WAF}:
+            print(
+                f"Warning: no site gave a usable answer for {username}. "
+                "Check your network or proxy, or add --print-all to see why.",
+                file=sys.stderr,
+            )
+
+        if args.output_txt or args.output is not None:
             txt_file = args.output or output_path(username, "txt", args.folderoutput, args.filename_prefix)
             write_txt(txt_file, results)
 
